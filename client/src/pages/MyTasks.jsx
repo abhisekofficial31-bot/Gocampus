@@ -1,0 +1,146 @@
+import { useEffect, useState, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import api, { errMsg } from '../api';
+import Icon from '../components/Icon';
+import TaskCard from '../components/TaskCard';
+import ConfirmButton from '../components/ConfirmButton';
+import { useToast } from '../components/Toast';
+
+function ReviewForm({ taskId, onDone }) {
+  const toast = useToast();
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async () => {
+    setBusy(true);
+    try {
+      await api.post('/reviews', { taskId, rating, comment });
+      toast('Review submitted. Thanks for rating your helper.');
+      onDone();
+    } catch (err) {
+      toast(errMsg(err), 'error');
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="review">
+      <div role="radiogroup" aria-label="Rating">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={rating === n}
+            aria-label={`${n} star${n > 1 ? 's' : ''}`}
+            className={`star-btn ${n <= rating ? 'on' : ''}`}
+            onClick={() => setRating(n)}
+          >
+            <Icon name="star" size={26} fill={n <= rating} />
+          </button>
+        ))}
+      </div>
+      <input value={comment} onChange={(e) => setComment(e.target.value)} placeholder="How did it go? (optional)" maxLength={300} aria-label="Review comment" />
+      <button className="btn btn-primary btn-sm" onClick={submit} disabled={busy}>
+        {busy ? 'Submitting…' : 'Submit review'}
+      </button>
+    </div>
+  );
+}
+
+export default function MyTasks() {
+  const toast = useToast();
+  const [data, setData] = useState({ posted: [], accepted: [] });
+  const [tab, setTab] = useState('posted');
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await api.get('/tasks/mine');
+      setData(res.data);
+    } catch (err) {
+      toast(errMsg(err), 'error');
+    } finally {
+      setLoading(false);
+    }
+  }, [toast]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const act = async (id, action, message) => {
+    try {
+      await api.patch(`/tasks/${id}/${action}`);
+      toast(message);
+    } catch (err) {
+      toast(errMsg(err), 'error');
+    }
+    load();
+  };
+
+  const list = data[tab];
+
+  return (
+    <div className="wrap page">
+      <div className="page-head">
+        <div>
+          <h1>My tasks</h1>
+          <p className="sub">Follow your tasks and the ones you’re helping with.</p>
+        </div>
+      </div>
+
+      <div className="tabs" role="tablist" aria-label="My tasks">
+        <button role="tab" aria-selected={tab === 'posted'} onClick={() => setTab('posted')}>
+          I posted <span className="tab-count">{data.posted.length}</span>
+        </button>
+        <button role="tab" aria-selected={tab === 'accepted'} onClick={() => setTab('accepted')}>
+          I’m helping <span className="tab-count">{data.accepted.length}</span>
+        </button>
+      </div>
+
+      {loading ? (
+        <div className="chit-grid">
+          {[0, 1].map((i) => <div key={i} className="skeleton" />)}
+        </div>
+      ) : list.length === 0 ? (
+        <div className="empty">
+          <h3>{tab === 'posted' ? 'You haven’t posted a task yet' : 'You’re not helping with anything yet'}</h3>
+          <p>
+            {tab === 'posted'
+              ? 'Need something picked up or printed? Post it and a student nearby can take it.'
+              : 'Browse open tasks, accept one and it will show up here.'}
+          </p>
+          <Link to={tab === 'posted' ? '/post-task' : '/dashboard'} className="btn btn-primary">
+            {tab === 'posted' ? 'Post a task' : 'Browse tasks'}
+          </Link>
+        </div>
+      ) : (
+        <div className="chit-grid">
+          {tab === 'posted'
+            ? list.map((t) => (
+                <TaskCard key={t._id} task={t} steps>
+                  {t.status === 'pending' && (
+                    <ConfirmButton onConfirm={() => act(t._id, 'cancel', 'Task cancelled.')} confirmLabel="Tap again to cancel">
+                      Cancel task
+                    </ConfirmButton>
+                  )}
+                  {t.status === 'accepted' && (
+                    <button className="btn btn-primary btn-sm" onClick={() => act(t._id, 'complete', 'Marked as done. Your helper’s earnings are updated.')}>
+                      Mark as done
+                    </button>
+                  )}
+                  {t.status === 'completed' && !t.reviewed && <ReviewForm taskId={t._id} onDone={load} />}
+                  {t.status === 'completed' && t.reviewed && <span className="chit-note">Review submitted</span>}
+                </TaskCard>
+              ))
+            : list.map((t) => (
+                <TaskCard key={t._id} task={t} steps>
+                  {t.status === 'accepted' && <span className="chit-note">Waiting for the poster to mark it as done.</span>}
+                  {t.status === 'completed' && <span className="chit-note">You earned ₹{t.budget} for this task.</span>}
+                </TaskCard>
+              ))}
+        </div>
+      )}
+    </div>
+  );
+}

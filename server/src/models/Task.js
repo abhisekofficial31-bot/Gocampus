@@ -1,0 +1,19 @@
+const mongoose = require('mongoose');
+
+const taskSchema = new mongoose.Schema(
+  {
+    title: { type: String, required: true, trim: true, maxlength: 100 },
+    description: { type: String, trim: true, maxlength: 500, default: '' },
+    location: { type: String, required: true, trim: true, maxlength: 100 },
+    budget: { type: Number, required: true, min: 1, max: 10000 },
+    urgency: { type: String, enum: ['low', 'medium', 'high'], default: 'medium' },
+    status: { type: String, enum: ['pending', 'accepted', 'completed', 'cancelled'], default: 'pending', index: true },
+    postedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    acceptedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    completedAt: Date,
+    reviewed: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.model('Task', taskSchema);
