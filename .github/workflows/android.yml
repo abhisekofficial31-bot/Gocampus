@@ -37,3 +37,10 @@ jobs:
         with:
           name: gocampus-aab
           path: client/android/app/build/outputs/bundle/release/app-release.aab
+      - name: Build test APK (for trying on your phone, not for Play Store)
+        run: ./gradlew assembleDebug
+        working-directory: client/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gocampus-test-apk
+          path: client/android/app/build/outputs/apk/debug/app-debug.apk
