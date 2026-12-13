@@ -4,7 +4,13 @@ import api, { errMsg } from '../api';
 import Icon from '../components/Icon';
 import TaskCard from '../components/TaskCard';
 import ConfirmButton from '../components/ConfirmButton';
+import ReportBox from '../components/ReportBox';
 import { useToast } from '../components/Toast';
+
+function Contact({ person }) {
+  if (!person?.phone) return null;
+  return <a className="btn btn-secondary btn-sm" href={`tel:${person.phone}`}>Call {person.phone}</a>;
+}
 
 function ReviewForm({ taskId, onDone }) {
   const toast = useToast();
@@ -124,6 +130,13 @@ export default function MyTasks() {
                       Cancel task
                     </ConfirmButton>
                   )}
+                  {t.status === 'accepted' && <Contact person={t.acceptedBy} />}
+                  {t.status === 'accepted' && (
+                    <ConfirmButton onConfirm={() => act(t._id, 'release', 'Helper removed. The task is open again.')} confirmLabel="Tap again to remove">
+                      Remove helper
+                    </ConfirmButton>
+                  )}
+                  {t.acceptedBy && <ReportBox taskId={t._id} onDone={load} />}
                   {t.status === 'accepted' && (
                     <button className="btn btn-primary btn-sm" onClick={() => act(t._id, 'complete', 'Marked as done. Your helper’s earnings are updated.')}>
                       Mark as done
@@ -136,6 +149,13 @@ export default function MyTasks() {
             : list.map((t) => (
                 <TaskCard key={t._id} task={t} steps>
                   {t.status === 'accepted' && <span className="chit-note">Waiting for the poster to mark it as done.</span>}
+                  {t.status === 'accepted' && <Contact person={t.postedBy} />}
+                  {t.status === 'accepted' && (
+                    <ConfirmButton onConfirm={() => act(t._id, 'release', 'You left the task.')} confirmLabel="Tap again to leave">
+                      I can’t do this
+                    </ConfirmButton>
+                  )}
+                  {t.postedBy && <ReportBox taskId={t._id} onDone={load} />}
                   {t.status === 'completed' && <span className="chit-note">You earned ₹{t.budget} for this task.</span>}
                 </TaskCard>
               ))}

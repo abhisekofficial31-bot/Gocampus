@@ -1,0 +1,60 @@
+# GoCampus launch guide
+
+## 0. What you need
+| Item | Cost | Notes |
+|---|---|---|
+| GitHub (you have it) | free | code and Android build |
+| MongoDB Atlas | free tier | database |
+| Vercel (you have it) | Hobby is free, non-commercial use only | website and API |
+| Support email | free | shown in the app and both stores |
+| Google Play Console | 25 USD once | |
+| Apple Developer Program | 99 USD a year | plus a Mac with Xcode 26 or later |
+
+## 1. Database (10 minutes)
+1. cloud.mongodb.com → create a free cluster → create a database user.
+2. Network Access → allow 0.0.0.0/0 (Vercel has no fixed IP, so use a long password).
+3. Copy the connection string and add `/gocampus` before the `?`.
+
+## 2. Website and API on Vercel
+1. Copy these files over your repository, commit and push.
+2. vercel.com → Add New Project → import the repo. Root directory: repository root (not `client`).
+   If you already have a project pointing at `client`, change its Root Directory to the root.
+3. Environment variables:
+   - `MONGO_URI`, `JWT_SECRET` (40+ random characters)
+   - `ADMIN_EMAILS` (your email), `CLIENT_URL` (your site address)
+   - `VITE_SUPPORT_EMAIL`. Leave `VITE_API_URL` unset on Vercel.
+4. Deploy, then open `/api/health`, `/privacy` and `/delete-account`.
+5. Register with your admin email first, so nobody else can claim it.
+6. Test with real data: `API=https://YOUR-DOMAIN/api node server/scripts/demo.test.js`
+
+## 3. Android
+1. Make a signing key once, and back it up:
+   `keytool -genkeypair -v -keystore upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
+2. GitHub → Settings → Secrets and variables → Actions:
+   - Variables: `VITE_API_URL` = `https://YOUR-DOMAIN/api`, `VITE_SUPPORT_EMAIL`
+   - Secrets: `KEYSTORE_BASE64` (`base64 -w0 upload.jks`), `KEYSTORE_PASSWORD`, `KEY_ALIAS` = `upload`
+3. Actions → Android release → Run workflow → download `gocampus-aab`.
+4. Play Console → create app → fill listing from `store/listing.md`, upload the images in `store/`.
+5. New personal accounts must run a closed test with at least 12 testers, opted in for 14 days in a row,
+   before applying for production. Start this early.
+
+## 4. iPhone (needs a Mac)
+1. `cd client`, create `.env` from `.env.example`, then `npm ci && npm run build && npx cap sync ios && npx cap open ios`
+2. Xcode → App target → Signing & Capabilities → choose your team.
+3. Product → Archive → Distribute → App Store Connect.
+4. Test in TestFlight, fill the listing, submit for review.
+
+Apple can reject apps that feel like a website in a wrapper (guideline 4.2). If it does, adding
+push notifications is the usual next step.
+
+## Before you submit
+- App ID is `com.abhisekofficial.gocampus`. Change it now if you want another; it is permanent after publishing.
+  It appears in `client/capacitor.config.json`, `android/app/build.gradle` and the Xcode project.
+- Read the Privacy Policy and Terms (`client/src/pages/Legal.jsx`). They are a starting draft, not legal advice.
+- Check the Moderation page (Profile, admin account) every day. Reports are promised a 24 hour response.
+
+## Not built yet
+- Forgot password (needs an email service)
+- Email or college ID verification, so anyone can sign up
+- Push notifications
+- In-app payments (users pay each other directly)

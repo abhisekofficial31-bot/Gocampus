@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useDemo } from '../DemoContext';
 import { useAuth } from '../AuthContext';
 import { errMsg } from '../api';
@@ -21,7 +21,7 @@ export default function Auth() {
   const navigate = useNavigate();
   const [demoBusy, setDemoBusy] = useState(false);
   const [mode, setMode] = useState('login');
-  const [form, setForm] = useState({ name: '', email: '', password: '', college: '' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', college: '', phone: '', acceptTerms: false });
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -89,6 +89,12 @@ export default function Auth() {
                 </label>
               </>
             )}
+            {!isLogin && (
+              <label className="field">
+                <span className="field-label">Phone <span className="count">Optional, shown only to your task partner</span></span>
+                <input type="tel" value={form.phone} onChange={set('phone')} autoComplete="tel" />
+              </label>
+            )}
             <label className="field">
               <span className="field-label">Email</span>
               <input type="email" value={form.email} onChange={set('email')} placeholder="you@college.edu" autoComplete="email" required />
@@ -110,6 +116,13 @@ export default function Auth() {
               </div>
             </label>
 
+            {!isLogin && (
+              <label className="agree">
+                <input type="checkbox" checked={form.acceptTerms} onChange={(e) => setForm({ ...form, acceptTerms: e.target.checked })} required />
+                <span>I am 18 or older and I agree to the <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>. Abusive users and content are removed.</span>
+              </label>
+            )}
+
             {error && <p className="form-error" role="alert">{error}</p>}
 
             <button className="btn btn-primary btn-block" disabled={busy}>
@@ -123,7 +136,7 @@ export default function Auth() {
           </button>
           <p className="demo-sub">No sign-up. Demo jobs are kept apart from real tasks.</p>
 
-          <p className="terms">By continuing, you agree to the GoCampus Terms and Privacy Policy.</p>
+          <p className="terms"><Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link> · <Link to="/support">Support</Link></p>
         </div>
       </div>
     </div>

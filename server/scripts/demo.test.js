@@ -26,7 +26,7 @@ function check(name, cond, extra = '') {
   const stamp = Date.now();
 
   // Real registered user (to check isolation both ways)
-  const real = await call('POST', '/auth/register', { body: { name: 'Real User', email: `real${stamp}@test.edu`, password: 'secret123' } });
+  const real = await call('POST', '/auth/register', { body: { name: 'Real User', email: `real${stamp}@test.edu`, password: 'secret123', acceptTerms: true } });
   const realToken = real.data.token;
   const realTask = await call('POST', '/tasks', { token: realToken, body: { title: `REAL-TASK-${stamp}`, location: 'Library', budget: 50 } });
   check('setup: real user can post a real task', realTask.status === 201);

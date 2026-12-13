@@ -7,10 +7,10 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, required: true, minlength: 6, select: false },
     college: { type: String, trim: true, default: '' },
-    rating: { type: Number, default: 0 },
-    ratingCount: { type: Number, default: 0 },
-    totalTasks: { type: Number, default: 0 }, // tasks completed as helper
-    earnings: { type: Number, default: 0 },
+    phone: { type: String, trim: true, maxlength: 15, default: '' }, // shown only to the other person on an accepted task
+    blocked: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    banned: { type: Boolean, default: false },
+    acceptedTermsAt: Date,
   },
   { timestamps: true }
 );

@@ -1,5 +1,8 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
+import { Privacy, Terms, Support, DeleteInfo } from './pages/Legal';
+import Admin from './pages/Admin';
 import { useAuth } from './AuthContext';
+import { Capacitor } from '@capacitor/core';
 import Navbar from './components/Navbar';
 import Landing from './pages/Landing';
 import Auth from './pages/Auth';
@@ -33,12 +36,17 @@ export default function App() {
       <Navbar />
       <main>
         <Routes>
-          <Route path="/" element={<Landing />} />
+          <Route path="/" element={Capacitor.isNativePlatform() ? <Navigate to={user ? '/dashboard' : '/login'} replace /> : <Landing />} />
           <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Auth />} />
           <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
           <Route path="/post-task" element={<Protected><PostTask /></Protected>} />
           <Route path="/my-tasks" element={<Protected><MyTasks /></Protected>} />
           <Route path="/profile" element={<Protected><Profile /></Protected>} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/support" element={<Support />} />
+          <Route path="/delete-account" element={<DeleteInfo />} />
+          <Route path="/admin" element={<Protected><Admin /></Protected>} />
           <Route path="/demo" element={<DemoGate><DemoAvailable /></DemoGate>} />
           <Route path="/demo/post" element={<DemoGate><DemoPost /></DemoGate>} />
           <Route path="/demo/posted" element={<DemoGate><DemoPosted /></DemoGate>} />
@@ -46,7 +54,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      {pathname !== '/login' && <footer className="footer">© 2026 GoCampus</footer>}
+      {pathname !== '/login' && <footer className="footer">© 2026 GoCampus · <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link> · <Link to="/support">Support</Link></footer>}
     </>
   );
 }

@@ -8,7 +8,7 @@ const taskSchema = new mongoose.Schema(
     budget: { type: Number, required: true, min: 1, max: 10000 },
     urgency: { type: String, enum: ['low', 'medium', 'high'], default: 'medium' },
     status: { type: String, enum: ['pending', 'accepted', 'completed', 'cancelled'], default: 'pending', index: true },
-    postedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    postedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null }, // null once the poster deletes the account
     acceptedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     completedAt: Date,
     reviewed: { type: Boolean, default: false },

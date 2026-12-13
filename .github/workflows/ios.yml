@@ -1,0 +1,18 @@
+# Checks that the iOS app compiles. Signing and upload are done from Xcode on a Mac (see LAUNCH.md).
+name: iOS compile check
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-26
+    env:
+      VITE_API_URL: ${{ vars.VITE_API_URL }}
+      VITE_SUPPORT_EMAIL: ${{ vars.VITE_SUPPORT_EMAIL }}
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm run build && npx cap sync ios
+      - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
