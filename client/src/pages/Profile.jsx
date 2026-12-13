@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import DeleteAccount from '../components/DeleteAccount';
 import { useAuth } from '../AuthContext';
 import Icon from '../components/Icon';
 import { initials } from '../utils';
@@ -19,6 +20,7 @@ export default function Profile() {
           <h1>{user.name}</h1>
           <p className="muted">{user.email}</p>
           {user.college && <p className="muted">{user.college}</p>}
+          {user.phone && <p className="muted">{user.phone}</p>}
 
           <p style={{ marginTop: 10 }}>
             {user.ratingCount ? (
@@ -39,6 +41,9 @@ export default function Profile() {
           <button className="btn btn-secondary btn-sm" onClick={() => { logout(); navigate('/'); }}>
             <Icon name="logout" size={18} /> Log out
           </button>
+          <p className="legal-links"><Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link> · <Link to="/support">Support</Link></p>
+          {user.isAdmin && <Link to="/admin" className="btn btn-yellow btn-sm">Moderation</Link>}
+          <DeleteAccount />
         </section>
 
         <section className="stats" aria-label="Your stats">

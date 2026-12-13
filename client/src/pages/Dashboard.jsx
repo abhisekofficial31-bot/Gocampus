@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api, { errMsg } from '../api';
 import Icon from '../components/Icon';
 import TaskCard from '../components/TaskCard';
+import ReportBox from '../components/ReportBox';
 import { useToast } from '../components/Toast';
 
 const FILTERS = [
@@ -118,6 +119,7 @@ export default function Dashboard() {
               <button className="btn btn-primary btn-sm" disabled={busyId === t._id} onClick={() => accept(t._id)}>
                 {busyId === t._id ? 'Accepting…' : 'Accept task'}
               </button>
+              <ReportBox taskId={t._id} onDone={() => load(q)} />
             </TaskCard>
           ))}
         </div>

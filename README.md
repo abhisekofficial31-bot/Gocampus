@@ -57,3 +57,7 @@ Click **Continue as Guest / Try Demo** on the login screen (or **Try demo** in t
 To test with two browsers: open the app in a normal window and in a private window (or on your phone), start the demo in both, post in one and accept in the other.
 
 Automated check against a running API: `API=http://localhost:5000/api node server/scripts/demo.test.js`
+
+
+## Launching
+See [LAUNCH.md](LAUNCH.md) for the website, Play Store and App Store steps.

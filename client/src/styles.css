@@ -423,3 +423,20 @@ fieldset.field legend { padding: 0; }
   .hero-stack .chit-wrap { opacity: 1; }
   .done-check { stroke-dashoffset: 0; }
 }
+
+/* ---------- Launch additions ---------- */
+.agree { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9rem; margin: 4px 0 14px; }
+.agree input { margin-top: 4px; }
+.link-btn { background: none; border: 0; padding: 6px 2px; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 0.85rem; }
+.link-btn.danger { color: var(--coral); }
+.report-box, .delete-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; width: 100%; }
+.delete-box input { width: 100%; min-height: 44px; padding: 0 12px; border: 2px solid var(--line); border-radius: 12px; font: inherit; }
+.legal { max-width: 720px; }
+.legal h2 { font-size: 1.2rem; margin: 28px 0 8px; }
+.legal p, .legal ol { margin-top: 10px; }
+.legal-links { margin-top: 10px; font-size: 0.85rem; }
+.report-row { margin-bottom: 14px; }
+/* phones with notches (installed apps) */
+body { padding-top: env(safe-area-inset-top, 0px); }
+.site-header { top: env(safe-area-inset-top, 0px); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--paper); z-index: 25; }
