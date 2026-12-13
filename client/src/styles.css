@@ -440,3 +440,4 @@ fieldset.field legend { padding: 0; }
 body { padding-top: env(safe-area-inset-top, 0px); }
 .site-header { top: env(safe-area-inset-top, 0px); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--paper); z-index: 25; }
+.agree input { width: 18px; height: 18px; min-height: 0; padding: 0; flex: none; }
