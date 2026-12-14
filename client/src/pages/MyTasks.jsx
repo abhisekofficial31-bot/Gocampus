@@ -6,6 +6,8 @@ import TaskCard from '../components/TaskCard';
 import ConfirmButton from '../components/ConfirmButton';
 import ReportBox from '../components/ReportBox';
 import { useToast } from '../components/Toast';
+import RateModal from '../components/RateModal';
+import { JourneyMap } from '../components/Crew';
 
 function Contact({ person }) {
   if (!person?.phone) return null;
@@ -60,6 +62,7 @@ export default function MyTasks() {
   const [data, setData] = useState({ posted: [], accepted: [] });
   const [tab, setTab] = useState('posted');
   const [loading, setLoading] = useState(true);
+  const [rating, setRating] = useState(null);
 
   const load = useCallback(async () => {
     try {
@@ -73,11 +76,13 @@ export default function MyTasks() {
   }, [toast]);
 
   useEffect(() => { load(); }, [load]);
+  const closeRating = useCallback(() => { setRating(null); load(); }, [load]);
 
   const act = async (id, action, message) => {
     try {
-      await api.patch(`/tasks/${id}/${action}`);
-      toast(message);
+      const res = await api.patch(`/tasks/${id}/${action}`);
+      if (action === 'complete') setRating(res.data.task);
+      else toast(message);
     } catch (err) {
       toast(errMsg(err), 'error');
     }
@@ -85,6 +90,9 @@ export default function MyTasks() {
   };
 
   const list = data[tab];
+  const live = list.find((t) => t.status === 'accepted');
+  const partner = tab === 'posted' ? live?.acceptedBy : live?.postedBy;
+  const partnerName = partner?.name?.split(' ')[0] || 'Your partner';
 
   return (
     <div className="wrap page">
@@ -103,6 +111,16 @@ export default function MyTasks() {
           I’m helping <span className="tab-count">{data.accepted.length}</span>
         </button>
       </div>
+
+      {!loading && live && (
+        <section className="mission" aria-label="Task in progress">
+          <div className="mission-head">
+            <h2>Mission: {live.title}</h2>
+            <span className="price-stamp">₹{live.budget}</span>
+          </div>
+          <JourneyMap location={live.location} status={live.status} note={tab === 'posted' ? `${partnerName} grabbed it!` : 'You’re on it!'} />
+        </section>
+      )}
 
       {loading ? (
         <div className="chit-grid">
@@ -139,7 +157,7 @@ export default function MyTasks() {
                   {t.acceptedBy && <ReportBox taskId={t._id} onDone={load} />}
                   {t.status === 'accepted' && (
                     <button className="btn btn-primary btn-sm" onClick={() => act(t._id, 'complete', 'Marked as done. Your helper’s earnings are updated.')}>
-                      Mark as done
+                      Got it! Mark as done ✅
                     </button>
                   )}
                   {t.status === 'completed' && !t.reviewed && <ReviewForm taskId={t._id} onDone={load} />}
@@ -161,6 +179,7 @@ export default function MyTasks() {
               ))}
         </div>
       )}
+      {rating && <RateModal task={rating} onClose={closeRating} />}
     </div>
   );
 }

@@ -4,16 +4,7 @@ import { useDemo } from '../DemoContext';
 import { useAuth } from '../AuthContext';
 import { errMsg } from '../api';
 import Icon from '../components/Icon';
-import TaskCard from '../components/TaskCard';
-
-const SAMPLE = {
-  title: 'Photocopy 20 pages before 4 pm',
-  location: 'Library, ground floor',
-  budget: 30,
-  urgency: 'medium',
-  status: 'pending',
-  postedBy: { name: 'Meera Nair' },
-};
+import { CampusScene } from '../components/Crew';
 
 export default function Auth() {
   const { login, register } = useAuth();
@@ -57,13 +48,11 @@ export default function Auth() {
   return (
     <div className="auth">
       <aside className="auth-aside">
-        <div>
-          <h1>Get things done between classes.</h1>
-          <p>Post an errand, or pick one up from a student nearby and earn.</p>
+        <div className="auth-title">
+          <h1>GoCampus</h1>
+          <p>Don’t walk. Ask the crew.</p>
         </div>
-        <div aria-hidden="true">
-          <TaskCard task={SAMPLE} />
-        </div>
+        <CampusScene />
       </aside>
 
       <div className="auth-main">
@@ -73,8 +62,8 @@ export default function Auth() {
             <button role="tab" aria-selected={!isLogin} onClick={() => { setMode('signup'); setError(''); }}>Sign up</button>
           </div>
 
-          <h2>{isLogin ? 'Welcome back' : 'Create your account'}</h2>
-          <p className="sub">{isLogin ? 'Log in to see open tasks and your own.' : 'It takes less than a minute.'}</p>
+          <h2>{isLogin ? 'Welcome back 👋' : 'Join the crew ✌️'}</h2>
+          <p className="sub">{isLogin ? 'Log in to see who needs a hand.' : 'It takes less than a minute.'}</p>
 
           <form onSubmit={submit} noValidate={false}>
             {!isLogin && (
@@ -126,13 +115,13 @@ export default function Auth() {
             {error && <p className="form-error" role="alert">{error}</p>}
 
             <button className="btn btn-primary btn-block" disabled={busy}>
-              {busy ? 'Please wait…' : isLogin ? 'Log in' : 'Create account'}
+              {busy ? 'Please wait…' : isLogin ? 'Let me in →' : 'Join the crew →'}
             </button>
           </form>
 
           <div className="or-rule"><span>or</span></div>
-          <button type="button" className="btn btn-yellow btn-block" onClick={tryDemo} disabled={demoBusy}>
-            {demoBusy ? 'Starting demo…' : 'Continue as Guest / Try Demo'}
+          <button type="button" className="btn btn-secondary btn-block" onClick={tryDemo} disabled={demoBusy}>
+            {demoBusy ? 'Starting demo…' : '👀 Peek at the demo'}
           </button>
           <p className="demo-sub">No sign-up. Demo jobs are kept apart from real tasks.</p>
 

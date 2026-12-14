@@ -4,13 +4,13 @@ import api, { errMsg } from '../api';
 import { useAuth } from '../AuthContext';
 import TaskCard from '../components/TaskCard';
 import { useToast } from '../components/Toast';
+import { Mascot, moodFor } from '../components/Crew';
 
 const SPOTS = ['Library', 'Canteen', 'Hostel', 'Main gate', 'Department'];
-const AMOUNTS = [20, 50, 100, 200];
 const URGENCIES = [
-  { key: 'low', label: 'Anytime' },
-  { key: 'medium', label: 'Today' },
   { key: 'high', label: 'Urgent' },
+  { key: 'medium', label: 'Today' },
+  { key: 'low', label: 'Anytime' },
 ];
 
 export default function PostTask() {
@@ -21,6 +21,7 @@ export default function PostTask() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const bump = (step) => setForm({ ...form, budget: String(Math.min(10000, Math.max(1, (Number(form.budget) || 0) + step))) });
 
   const submit = async (e) => {
     e.preventDefault();
@@ -49,26 +50,29 @@ export default function PostTask() {
     <div className="wrap page">
       <div className="page-head">
         <div>
-          <h1>Post a task</h1>
-          <p className="sub">Tell students what you need and what it’s worth.</p>
+          <h1>Drop your task here ✍️</h1>
+          <p className="sub">Say what you need and what it’s worth.</p>
         </div>
+        <Mascot size={62} mood="wow" className="head-face" />
       </div>
 
       <div className="post-grid">
-        <form className="panel" onSubmit={submit}>
+        <form className="slip-form" onSubmit={submit}>
+          <div className="slip">
+          <p className="slip-head"><b>TASK SLIP</b><span>campus crew</span></p>
           <label className="field">
-            <span className="field-label">What do you need? <span className="count">{form.title.length}/100</span></span>
-            <input value={form.title} onChange={set('title')} placeholder="Photocopy 20 pages" maxLength={100} required />
+            <span className="field-label">I need <span className="count">{form.title.length}/100</span></span>
+            <input value={form.title} onChange={set('title')} placeholder="Veg thali" maxLength={100} required />
           </label>
 
           <label className="field">
-            <span className="field-label">Details <span className="count">{form.description.length}/500</span></span>
+            <span className="field-label">Psst… <span className="count">{form.description.length}/500</span></span>
             <textarea value={form.description} onChange={set('description')} placeholder="Anything the helper should know" maxLength={500} />
           </label>
 
           <div className="field">
-            <label className="field-label" htmlFor="loc">Where</label>
-            <input id="loc" value={form.location} onChange={set('location')} placeholder="Library, ground floor" maxLength={100} required />
+            <label className="field-label" htmlFor="loc">From → to</label>
+            <input id="loc" value={form.location} onChange={set('location')} placeholder="Canteen → Hostel 7" maxLength={100} required />
             <div className="chip-row">
               {SPOTS.map((s) => (
                 <button type="button" key={s} className="chip" aria-pressed={form.location === s} onClick={() => setForm({ ...form, location: s })}>
@@ -78,35 +82,33 @@ export default function PostTask() {
             </div>
           </div>
 
-          <div className="field">
-            <label className="field-label" htmlFor="budget">Budget</label>
-            <div className="money">
-              <b>₹</b>
-              <input id="budget" type="number" inputMode="numeric" min={1} max={10000} value={form.budget} onChange={set('budget')} required />
-            </div>
-            <div className="chip-row">
-              {AMOUNTS.map((a) => (
-                <button type="button" key={a} className="chip" aria-pressed={Number(form.budget) === a} onClick={() => setForm({ ...form, budget: String(a) })}>
-                  ₹{a}
-                </button>
-              ))}
+          <div className="field pay">
+            <label className="field-label" htmlFor="budget">I’ll pay</label>
+            <div className="stepper">
+              <button type="button" onClick={() => bump(-10)} aria-label="₹10 less">−</button>
+              <div className="money">
+                <b>₹</b>
+                <input id="budget" type="number" inputMode="numeric" min={1} max={10000} value={form.budget} onChange={set('budget')} placeholder="50" required />
+              </div>
+              <button type="button" onClick={() => bump(10)} aria-label="₹10 more">+</button>
             </div>
           </div>
 
           <fieldset className="field">
             <legend className="field-label">How soon?</legend>
-            <div className="segmented">
+            <div className="segmented moods">
               {URGENCIES.map((u) => (
                 <label key={u.key} className="seg">
                   <input type="radio" name="urgency" value={u.key} checked={form.urgency === u.key} onChange={set('urgency')} />
-                  <span>{u.label}</span>
+                  <span><Mascot size={38} {...moodFor({ urgency: u.key })} />{u.label}</span>
                 </label>
               ))}
             </div>
           </fieldset>
 
+          </div>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Posting…' : 'Post task'}</button>
+          <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Sending…' : 'Send it to the crew 🚀'}</button>
         </form>
 
         <aside className="preview">

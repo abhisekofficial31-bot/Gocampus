@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
 import { Privacy, Terms, Support, DeleteInfo } from './pages/Legal';
 import Admin from './pages/Admin';
@@ -30,9 +31,14 @@ function Protected({ children }) {
 export default function App() {
   const { user } = useAuth();
   const { pathname } = useLocation();
+  // Each screen starts at the top, as it would in an app.
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+
+  // Signed-in screens and login have no top bar or footer on phones: the tab bar is the navigation.
+  const appScreen = pathname === '/login' || (user && ['/dashboard', '/post-task', '/my-tasks', '/profile'].includes(pathname));
 
   return (
-    <>
+    <div className={appScreen ? 'app-screen' : undefined}>
       <Navbar />
       <main>
         <Routes>
@@ -55,6 +61,6 @@ export default function App() {
         </Routes>
       </main>
       {pathname !== '/login' && <footer className="footer">© 2026 GoCampus · <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link> · <Link to="/support">Support</Link></footer>}
-    </>
+    </div>
   );
 }

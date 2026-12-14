@@ -5,16 +5,20 @@ import Icon from '../components/Icon';
 import TaskCard from '../components/TaskCard';
 import ReportBox from '../components/ReportBox';
 import { useToast } from '../components/Toast';
+import { Mascot, CREW } from '../components/Crew';
+import { useAuth } from '../AuthContext';
 
 const FILTERS = [
   { key: 'all', label: 'All' },
-  { key: 'high', label: 'Urgent' },
-  { key: 'medium', label: 'Today' },
-  { key: 'low', label: 'Anytime' },
+  { key: 'high', label: '🔥 Urgent' },
+  { key: 'medium', label: '⚡ Today' },
+  { key: 'low', label: '🕒 Anytime' },
 ];
 
 export default function Dashboard() {
   const toast = useToast();
+  const { user, refresh } = useAuth();
+  useEffect(() => { refresh(); }, [refresh]);
   const [tasks, setTasks] = useState([]);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('all');
@@ -57,16 +61,45 @@ export default function Dashboard() {
     return [...list].sort((a, b) => (sort === 'pay' ? b.budget - a.budget : 0));
   }, [tasks, filter, sort]);
 
+  // The newest urgent task gets the big card while no filter or search is on.
+  const featured = filter === 'all' && !q ? visible.find((t) => t.urgency === 'high') : undefined;
+  const rest = featured ? visible.filter((t) => t !== featured) : visible;
+
   return (
     <div className="wrap page">
-      <div className="page-head">
+      <div className="page-head greet">
         <div>
-          <h1>Open tasks</h1>
+          <p className="hello">heyy {user.name.split(' ')[0]} 👋</p>
+          <h1>Who needs a hand?</h1>
           <p className="sub">
             {loading ? 'Looking for tasks…' : `${tasks.length} waiting for a helper`}
           </p>
         </div>
+        <Link to="/profile" className="greet-me" aria-label={`Your profile, ₹${user.earnings || 0} earned`}>
+          <Mascot size={56} />
+          <span className="money-pill">₹{user.earnings || 0}</span>
+        </Link>
       </div>
+
+      {featured && (
+        <section className="featured" aria-label="Most urgent task">
+          <div className="featured-copy">
+            <span className="flag">🚨 urgent</span>
+            <h2>{featured.title}</h2>
+            <p>{featured.location}</p>
+            {featured.description && <p className="featured-desc">{featured.description}</p>}
+            {featured.postedBy?.name && <p className="featured-desc">by {featured.postedBy.name}</p>}
+          </div>
+          <Mascot size={88} mood="panic" color={CREW.orange} className="featured-face" />
+          <div className="featured-actions">
+            <strong>₹{featured.budget}</strong>
+            <button className="btn btn-yellow btn-sm" disabled={busyId === featured._id} onClick={() => accept(featured._id)}>
+              {busyId === featured._id ? 'Grabbing…' : 'I’ll do it'}
+            </button>
+            <ReportBox taskId={featured._id} onDone={() => load(q)} />
+          </div>
+        </section>
+      )}
 
       <div className="toolbar">
         <div className="search">
@@ -114,10 +147,10 @@ export default function Dashboard() {
         </div>
       ) : (
         <div className="chit-grid">
-          {visible.map((t) => (
+          {rest.map((t) => (
             <TaskCard key={t._id} task={t}>
               <button className="btn btn-primary btn-sm" disabled={busyId === t._id} onClick={() => accept(t._id)}>
-                {busyId === t._id ? 'Accepting…' : 'Accept task'}
+                {busyId === t._id ? 'Grabbing…' : 'Grab it →'}
               </button>
               <ReportBox taskId={t._id} onDone={() => load(q)} />
             </TaskCard>

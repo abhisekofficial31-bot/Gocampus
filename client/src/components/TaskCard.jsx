@@ -1,4 +1,5 @@
 import Icon from './Icon';
+import { Mascot, moodFor } from './Crew';
 import { timeAgo, initials, URGENCY, STATUS_LABEL } from '../utils';
 
 const STEP_NAMES = ['Posted', 'Accepted', 'Done'];
@@ -20,7 +21,10 @@ export default function TaskCard({ task, steps = false, children }) {
             {task.createdAt && <time dateTime={task.createdAt}>{timeAgo(task.createdAt)}</time>}
           </div>
 
-          <h3 className="chit-title">{task.title}</h3>
+          <div className="chit-head">
+            <Mascot size={46} {...moodFor(task)} />
+            <h3 className="chit-title">{task.title}</h3>
+          </div>
           {task.description && <p className="chit-desc">{task.description}</p>}
           <p className="chit-loc">
             <Icon name="pin" size={16} /> {task.location}
