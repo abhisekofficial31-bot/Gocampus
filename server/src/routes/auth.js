@@ -4,15 +4,15 @@ const User = require('../models/User');
 const Task = require('../models/Task');
 const Review = require('../models/Review');
 const Report = require('../models/Report');
-const { protect } = require('../middleware/auth');
+const Group = require('../models/Group');
+const Order = require('../models/Order');
+const { protect, isAdmin } = require('../middleware/auth');
+const { removeItems, cancelOrders, leaveGroup } = require('../utils/bazaar');
 const { statsFor } = require('../utils/stats');
 const { str, isClean } = require('../utils/text');
 
 const sign = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '30d' });
-
-const isAdmin = (u) =>
-  (process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean).includes(u.email);
 
 const publicUser = async (u) => ({
   id: u._id,
@@ -89,6 +89,12 @@ router.delete('/me', protect, async (req, res, next) => {
     await Review.deleteMany({ reviewee: id });
     await Review.updateMany({ reviewer: id }, { comment: '' });
     await Report.deleteMany({ reporter: id });
+    // Bazaar: open orders are cancelled, my posts, photos and group memberships go
+    await cancelOrders({ $or: [{ buyer: id }, { seller: id }] });
+    await removeItems({ owner: id });
+    for (const group of await Group.find({ members: id })) await leaveGroup(group, id);
+    await Order.updateMany({ buyer: id }, { buyer: null });
+    await Order.updateMany({ seller: id }, { seller: null, room: '', hostel: '', timing: '' });
     await User.updateMany({ blocked: id }, { $pull: { blocked: id } });
     await User.deleteOne({ _id: id });
     res.json({ deleted: true });

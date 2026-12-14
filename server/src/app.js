@@ -17,6 +17,7 @@ const origins = [
   'capacitor://localhost',
 ];
 app.use(cors({ origin: origins }));
+app.use('/api/items', express.json({ limit: '2mb' })); // room for three small photos
 app.use(express.json({ limit: '50kb' }));
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
@@ -27,10 +28,14 @@ app.use('/api/auth/login', limit('login', 10, 15));
 app.use('/api/auth/register', limit('register', 10, 60));
 app.use('/api/demo/session', limit('guest', 20, 60));
 app.use('/api/reports', limit('report', 30, 60));
+app.use('/api/groups/join', limit('join', 20, 60));
+app.use('/api/items', limit('bazaar', 120, 60));
 
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/tasks', require('./routes/tasks'));
 app.use('/api/reviews', require('./routes/reviews'));
+app.use('/api/items', require('./routes/items'));
+app.use('/api/groups', require('./routes/groups'));
 app.use('/api', require('./routes/safety'));
 // Demo Mode: separate guest sessions and a separate collection. Never touches real users or tasks.
 app.use('/api/demo', require('./routes/demo'));

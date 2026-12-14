@@ -95,14 +95,7 @@ export default function MyTasks() {
   const partnerName = partner?.name?.split(' ')[0] || 'Your partner';
 
   return (
-    <div className="wrap page">
-      <div className="page-head">
-        <div>
-          <h1>My tasks</h1>
-          <p className="sub">Follow your tasks and the ones you’re helping with.</p>
-        </div>
-      </div>
-
+    <div>
       <div className="tabs" role="tablist" aria-label="My tasks">
         <button role="tab" aria-selected={tab === 'posted'} onClick={() => setTab('posted')}>
           I posted <span className="tab-count">{data.posted.length}</span>

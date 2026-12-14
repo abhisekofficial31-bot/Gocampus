@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import api, { errMsg } from '../api';
 import ConfirmButton from '../components/ConfirmButton';
+import PhotoViewer from '../components/PhotoViewer';
 import { useToast } from '../components/Toast';
 
 export default function Admin() {
   const toast = useToast();
   const [reports, setReports] = useState(null);
+  const [viewing, setViewing] = useState(null);
 
   const load = useCallback(async () => {
     try { setReports((await api.get('/admin/reports')).data.reports); }
@@ -26,15 +28,19 @@ export default function Admin() {
       ) : reports.map((r) => (
         <div className="panel report-row" key={r._id}>
           <p><strong>{r.reason}</strong></p>
-          <p>Task: {r.taskId ? `${r.taskId.title} (${r.taskId.location}) ${r.taskId.description}` : 'already removed'}</p>
+          <p>
+            {r.itemId ? `Bazaar: ${r.itemId.title} (${r.itemId.hostel}) ${r.itemId.description}` : r.taskId ? `Task: ${r.taskId.title} (${r.taskId.location}) ${r.taskId.description}` : 'Already removed'}
+          </p>
+          {r.itemId?.photoCount > 0 && <button type="button" className="view-image" onClick={() => setViewing(r.itemId)}>👁 view image</button>}
           <p className="muted">Reported: {r.reported?.name} ({r.reported?.email}). By: {r.reporter?.name}</p>
           <div className="chit-actions">
             <ConfirmButton onConfirm={() => act(r._id, 'dismiss')}>Dismiss</ConfirmButton>
-            <ConfirmButton onConfirm={() => act(r._id, 'remove')}>Remove task</ConfirmButton>
+            <ConfirmButton onConfirm={() => act(r._id, 'remove')}>Remove post</ConfirmButton>
             <ConfirmButton onConfirm={() => act(r._id, 'ban')}>Suspend user</ConfirmButton>
           </div>
         </div>
       ))}
+      {viewing && <PhotoViewer item={viewing} onClose={() => setViewing(null)} />}
     </div>
   );
 }

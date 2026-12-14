@@ -59,5 +59,8 @@ To test with two browsers: open the app in a normal window and in a private wind
 Automated check against a running API: `API=http://localhost:5000/api node server/scripts/demo.test.js`
 
 
+Bazaar, groups and timer check against a running API (start the server with `ADMIN_EMAILS=admin@test.edu`, use a test database):
+`API=http://localhost:5000/api node server/scripts/bazaar.test.js`
+
 ## Launching
 See [LAUNCH.md](LAUNCH.md) for the website, Play Store and App Store steps.

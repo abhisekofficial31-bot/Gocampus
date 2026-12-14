@@ -9,7 +9,13 @@ import Landing from './pages/Landing';
 import Auth from './pages/Auth';
 import Dashboard from './pages/Dashboard';
 import PostTask from './pages/PostTask';
-import MyTasks from './pages/MyTasks';
+import Activity from './pages/Activity';
+import Bazaar from './pages/Bazaar';
+import Item from './pages/Item';
+import Sell from './pages/Sell';
+import Groups from './pages/Groups';
+import Group from './pages/Group';
+import ExpiryWatcher from './components/ExpiryWatcher';
 import Profile from './pages/Profile';
 import { DemoGate, DemoAvailable, DemoPost, DemoPosted, DemoAccepted } from './pages/Demo';
 
@@ -35,7 +41,7 @@ export default function App() {
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 
   // Signed-in screens and login have no top bar or footer on phones: the tab bar is the navigation.
-  const appScreen = pathname === '/login' || (user && ['/dashboard', '/post-task', '/my-tasks', '/profile'].includes(pathname));
+  const appScreen = pathname === '/login' || (user && /^\/(dashboard|post-task|my-tasks|profile|bazaar|item|sell|groups)(\/|$)/.test(pathname));
 
   return (
     <div className={appScreen ? 'app-screen' : undefined}>
@@ -46,7 +52,12 @@ export default function App() {
           <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Auth />} />
           <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
           <Route path="/post-task" element={<Protected><PostTask /></Protected>} />
-          <Route path="/my-tasks" element={<Protected><MyTasks /></Protected>} />
+          <Route path="/my-tasks" element={<Protected><Activity /></Protected>} />
+          <Route path="/bazaar" element={<Protected><Bazaar /></Protected>} />
+          <Route path="/item/:id" element={<Protected><Item key={pathname} /></Protected>} />
+          <Route path="/sell" element={<Protected><Sell /></Protected>} />
+          <Route path="/groups" element={<Protected><Groups /></Protected>} />
+          <Route path="/groups/:id" element={<Protected><Group key={pathname} /></Protected>} />
           <Route path="/profile" element={<Protected><Profile /></Protected>} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
@@ -60,6 +71,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      <ExpiryWatcher />
       {pathname !== '/login' && <footer className="footer">© 2026 GoCampus · <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link> · <Link to="/support">Support</Link></footer>}
     </div>
   );
