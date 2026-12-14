@@ -1,0 +1,134 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import api, { errMsg } from '../api';
+import { useToast } from '../components/Toast';
+import { Mascot } from '../components/Crew';
+import PhotoViewer from '../components/PhotoViewer';
+import ReportBox from '../components/ReportBox';
+import ConfirmButton from '../components/ConfirmButton';
+import { TimeLeft } from '../components/ItemTicket';
+import { categoryOf, itemsChanged, useItemsChanged, useNow } from '../utils/bazaar';
+
+export default function Item() {
+  const { id } = useParams();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const [item, setItem] = useState(null);
+  const [gone, setGone] = useState('');
+  const [qty, setQty] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [viewing, setViewing] = useState(false);
+  const now = useNow();
+
+  const load = useCallback(async () => {
+    try {
+      setItem((await api.get(`/items/${id}`)).data.item);
+    } catch (err) {
+      setGone(errMsg(err));
+    }
+  }, [id]);
+  useEffect(() => { load(); }, [load]);
+  useItemsChanged(load);
+
+  if (gone) {
+    return (
+      <div className="wrap page">
+        <div className="empty">
+          <h3>{gone}</h3>
+          <Link to="/bazaar" className="btn btn-primary">Back to the Bazaar</Link>
+        </div>
+      </div>
+    );
+  }
+  if (!item) return <div className="wrap page"><div className="skeleton" /></div>;
+
+  const cat = categoryOf(item.category);
+  const wanted = item.kind === 'wanted';
+  const open = item.left > 0 && new Date(item.expiresAt) > now;
+  const count = Math.min(qty, item.left || 1);
+
+  const order = async () => {
+    setBusy(true);
+    try {
+      const res = await api.post(`/items/${item._id}/order`, { qty: count });
+      itemsChanged();
+      navigate('/my-tasks?tab=' + (wanted ? 'selling' : 'bought'), { state: { fresh: res.data.order._id } });
+    } catch (err) {
+      toast(errMsg(err), 'error');
+      setBusy(false);
+      load();
+    }
+  };
+  const cancel = async () => {
+    try {
+      await api.delete(`/items/${item._id}`);
+      itemsChanged();
+      toast('Post cancelled.');
+      navigate('/bazaar');
+    } catch (err) {
+      toast(errMsg(err), 'error');
+    }
+  };
+
+  return (
+    <div className="wrap page item-page">
+      <div className="item-hero">
+        <div className="item-hero-top">
+          <button type="button" className="chip" onClick={() => navigate(-1)}>← back</button>
+          <TimeLeft item={item} now={now} />
+        </div>
+        <span aria-hidden="true">{cat.icon}</span>
+      </div>
+
+      <div className="item-title">
+        <h1>{wanted && 'Wanted: '}{item.title}</h1>
+        <strong>₹{item.price}</strong>
+      </div>
+      {item.description && <p className="item-desc">{item.description}</p>}
+      <p className="item-meta">{!wanted && `${item.left} left · `}{item.group ? `🔒 only ${item.group.name}` : '🌍 whole campus'}</p>
+
+      {!wanted && item.photoCount > 0 && (
+        <div className="panel photo-box">
+          {Array.from({ length: item.photoCount }, (_, i) => <i key={i} aria-hidden="true">👁</i>)}
+          <div>
+            <b>{item.photoCount} photo{item.photoCount > 1 ? 's' : ''}</b>
+            <button type="button" className="view-image" onClick={() => setViewing(true)}>👁 view image</button>
+          </div>
+        </div>
+      )}
+
+      <div className="panel person">
+        <Mascot size={46} />
+        <div>
+          <b>{item.mine ? 'You' : item.owner?.name}{item.owner?.rating > 0 && ` · ⭐ ${item.owner.rating}`}</b>
+          <span>📍 {item.hostel}{item.mine && item.room && `, room ${item.room}`}{item.timing && ` · ${item.timing}`}</span>
+        </div>
+      </div>
+
+      {item.mine ? (
+        <div className="item-own">
+          <Link to="/my-tasks?tab=selling" className="btn btn-primary btn-block">See my posts and orders</Link>
+          <ConfirmButton onConfirm={cancel} confirmLabel="Tap again to cancel">Cancel this post</ConfirmButton>
+        </div>
+      ) : (
+        <>
+          <p className="muted small">{wanted ? 'You get their room and phone after you say you have it.' : 'Room number and phone show after you buy. Pay by cash or UPI when you get it.'}</p>
+          <div className="buy-bar">
+            {!wanted && (
+              <div className="counter">
+                <button type="button" onClick={() => setQty(Math.max(1, count - 1))} aria-label="One less">−</button>
+                <b aria-live="polite">{count}</b>
+                <button type="button" onClick={() => setQty(Math.min(item.left, count + 1))} aria-label="One more">+</button>
+              </div>
+            )}
+            <button type="button" className="btn btn-primary" disabled={busy || !open} onClick={order}>
+              {!open ? 'No longer available' : busy ? 'One moment…' : wanted ? 'I have it 🙌' : `I’ll buy it · ₹${item.price * count}`}
+            </button>
+          </div>
+          <ReportBox itemId={item._id} onDone={() => navigate('/bazaar')} />
+        </>
+      )}
+      {viewing && <PhotoViewer item={item} onClose={() => setViewing(false)} />}
+    </div>
+  );
+}

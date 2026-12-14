@@ -48,6 +48,10 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of the item you are selling.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a photo of the item you are selling.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>

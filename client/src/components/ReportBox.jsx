@@ -2,9 +2,10 @@ import { useState } from 'react';
 import api, { errMsg } from '../api';
 import { useToast } from './Toast';
 
-const REASONS = ['Spam or fake task', 'Abusive or rude', 'Unsafe or illegal request', 'Payment problem', 'Other'];
+const REASONS = ['Spam or fake post', 'Abusive or rude', 'Unsafe or illegal item or request', 'Payment problem', 'Other'];
 
-export default function ReportBox({ taskId, onDone }) {
+export default function ReportBox({ taskId, itemId, onDone }) {
+  const about = itemId ? { itemId } : { taskId };
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState(REASONS[0]);
@@ -13,8 +14,8 @@ export default function ReportBox({ taskId, onDone }) {
   const send = async (block) => {
     setBusy(true);
     try {
-      await api.post('/reports', { taskId, reason });
-      if (block) await api.post('/blocks', { taskId });
+      await api.post('/reports', { ...about, reason });
+      if (block) await api.post('/blocks', about);
       toast(block ? 'Reported and blocked.' : 'Reported. We review reports within 24 hours.');
       setOpen(false);
       onDone?.();

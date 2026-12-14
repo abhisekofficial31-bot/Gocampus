@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Confetti, Party } from './Crew';
 
 // Full-screen success moment. Only ever rendered after the server confirmed completion.
 export default function DeliveryDone({ role, job, onClose }) {
@@ -14,10 +15,9 @@ export default function DeliveryDone({ role, job, onClose }) {
   return (
     <div className="done-overlay" role="dialog" aria-modal="true" aria-labelledby="done-title">
       <div className="done-card">
-        <svg className="done-tick" viewBox="0 0 120 120" aria-hidden="true">
-          <circle className="done-ring" cx="60" cy="60" r="54" />
-          <path className="done-check" d="M34 62l17 17 35-38" />
-        </svg>
+        <Confetti />
+        <Party />
+        <span className="stamp">DELIVERED!</span>
         <h2 id="done-title">Delivery Completed Successfully!</h2>
         <p>
           {role === 'owner'

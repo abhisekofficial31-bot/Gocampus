@@ -53,6 +53,15 @@ push notifications is the usual next step.
 - Read the Privacy Policy and Terms (`client/src/pages/Legal.jsx`). They are a starting draft, not legal advice.
 - Check the Moderation page (Profile, admin account) every day. Reports are promised a 24 hour response.
 
+## Bazaar (buy and sell)
+- Posts last at most 1 hour. The "5 minutes left" reminder is a notification on the seller's own phone, so it
+  works only in the installed app. Android may deliver it a little late. The website shows a pop-up instead.
+- A new order does not send a notification; the seller sees it in Activity → Selling, or the buyer calls.
+- Photos are stored in the database (shrunk on the phone first, removed when the post is removed).
+  The free Atlas tier is about 512 MB, so watch the storage graph.
+- Store forms: declare **Photos** as collected data (Play Data safety and Apple privacy labels), along with
+  hostel/room number under personal info. The app asks for notification, camera and photo access.
+
 ## Not built yet
 - Forgot password (needs an email service)
 - Email or college ID verification, so anyone can sign up

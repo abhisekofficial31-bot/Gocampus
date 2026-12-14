@@ -1,6 +1,10 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
+const isAdmin = (u) =>
+  (process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean).includes(u.email);
+exports.isAdmin = isAdmin;
+
 exports.protect = async (req, res, next) => {
   try {
     const header = req.headers.authorization || '';
