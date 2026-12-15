@@ -120,7 +120,7 @@ export default function Item() {
         </div>
       ) : (
         <>
-          <p className="muted small">{wanted ? 'You get their room and phone after you say you have it.' : 'Room number and phone show after you buy. Pay by cash or UPI when you get it.'}</p>
+          <p className="muted small">{wanted ? 'You get their room and phone after you say you have it.' : 'Room number and phone show after you buy. Pay from your balance or by UPI.'}</p>
           {!wanted && (
             <fieldset className="field">
               <legend className="field-label">How will you pay?</legend>

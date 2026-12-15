@@ -3,9 +3,17 @@ import api, { errMsg } from '../api';
 import ConfirmButton from '../components/ConfirmButton';
 import PhotoViewer from '../components/PhotoViewer';
 import Payouts from '../components/Payouts';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../AuthContext';
 import { useToast } from '../components/Toast';
 
 export default function Admin() {
+  const { user } = useAuth();
+  if (!user?.isAdmin) return <Navigate to="/dashboard" replace />;
+  return <AdminPage />;
+}
+
+function AdminPage() {
   const toast = useToast();
   const [reports, setReports] = useState(null);
   const [viewing, setViewing] = useState(null);

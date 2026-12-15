@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
+import { useLive } from '../utils/bazaar';
 import { Link } from 'react-router-dom';
 import api, { errMsg } from '../api';
 import Icon from '../components/Icon';
@@ -64,18 +65,19 @@ export default function MyTasks() {
   const [loading, setLoading] = useState(true);
   const [rating, setRating] = useState(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (o) => {
     try {
       const res = await api.get('/tasks/mine');
       setData(res.data);
     } catch (err) {
-      toast(errMsg(err), 'error');
+      if (!o?.quiet) toast(errMsg(err), 'error');
     } finally {
       setLoading(false);
     }
   }, [toast]);
 
   useEffect(() => { load(); }, [load]);
+  useLive(load, 4000);
   const closeRating = useCallback(() => { setRating(null); load(); }, [load]);
 
   const act = async (id, action, message) => {

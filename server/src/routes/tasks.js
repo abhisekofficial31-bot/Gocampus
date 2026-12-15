@@ -2,7 +2,7 @@ const router = require('express').Router();
 const Task = require('../models/Task');
 const User = require('../models/User');
 const { protect } = require('../middleware/auth');
-const { statsFor } = require('../utils/stats');
+const { ratingsFor, usersById } = require('../utils/stats');
 const { str, isClean } = require('../utils/text');
 
 router.use(protect);
@@ -10,11 +10,8 @@ router.use(protect);
 // Add names and ratings. Phone numbers are included only for the two people on an accepted task.
 async function present(tasks, me) {
   const ids = [...new Set(tasks.flatMap((t) => [t.postedBy, t.acceptedBy]).filter(Boolean).map(String))];
-  const people = new Map();
-  await Promise.all(ids.map(async (id) => {
-    const u = await User.findById(id).select('name college phone').lean();
-    if (u) people.set(id, { ...u, rating: (await statsFor(u._id)).rating });
-  }));
+  const [found, rating] = await Promise.all([usersById(User, ids, 'name college phone'), ratingsFor(ids)]);
+  const people = new Map([...found].map(([id, u]) => [id, { ...u, rating: rating(id) }]));
   return tasks.map((task) => {
     const t = task.toObject ? task.toObject() : task;
     const mine = [t.postedBy, t.acceptedBy].some((p) => String(p) === String(me));

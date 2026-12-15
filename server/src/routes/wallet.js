@@ -5,7 +5,7 @@ const Withdrawal = require('../models/Withdrawal');
 const { protect, isAdmin } = require('../middleware/auth');
 
 router.use(protect);
-const UPI = /^[a-z0-9._-]{2,40}@[a-z][a-z0-9]{1,20}$/;
+const UPI = /^[a-z0-9._-]{1,40}@[a-z][a-z0-9]{1,20}$/;
 
 router.get('/', async (req, res, next) => {
   try {

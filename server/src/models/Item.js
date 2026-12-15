@@ -22,4 +22,8 @@ const itemSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// the Bazaar list asks for live posts by status and end time, newest first
+itemSchema.index({ status: 1, expiresAt: 1 });
+itemSchema.index({ group: 1, status: 1 });
+
 module.exports = mongoose.model('Item', itemSchema);

@@ -24,11 +24,13 @@ app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api', async (req, res, next) => {
   try { await connect(); next(); } catch (e) { next(e); }
 });
-app.use('/api/auth/login', limit('login', 10, 15));
-app.use('/api/auth/register', limit('register', 10, 60));
-app.use('/api/demo/session', limit('guest', 20, 60));
-app.use('/api/reports', limit('report', 30, 60));
-app.use('/api/groups/join', limit('join', 20, 60));
+// Guessing one account's password is slowed down per account; the per-IP numbers are high because a whole campus can share one IP.
+const emailOf = (req) => (typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase().slice(0, 100) : '');
+app.use('/api/auth/login', limit('login-ip', 400, 15), limit('login', 10, 15, (req) => `${req.ip}:${emailOf(req)}`), limit('login-acct', 30, 15, emailOf));
+app.use('/api/auth/register', limit('register', 80, 60));
+app.use('/api/demo/session', limit('guest', 200, 60));
+app.use('/api/reports', limit('report', 100, 60));
+app.use('/api/groups/join', limit('join', 200, 60));
 app.use('/api/items', limit('bazaar', 1500, 60));
 app.use('/api/wallet', limit('wallet', 120, 60));
 

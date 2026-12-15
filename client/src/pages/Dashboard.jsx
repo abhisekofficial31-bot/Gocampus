@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useLive } from '../utils/bazaar';
 import { Link } from 'react-router-dom';
 import api, { errMsg } from '../api';
 import Icon from '../components/Icon';
@@ -26,16 +27,18 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
 
-  const load = useCallback(async (query = '') => {
+  const load = useCallback(async (query = '', quiet = false) => {
     try {
       const { data } = await api.get('/tasks', { params: { q: query } });
       setTasks(data.tasks);
     } catch (err) {
-      toast(errMsg(err), 'error');
+      if (!quiet) toast(errMsg(err), 'error');
     } finally {
       setLoading(false);
     }
   }, [toast]);
+  const live = useCallback(() => load(q, true), [load, q]);
+  useLive(live, 5000);
 
   useEffect(() => {
     const t = setTimeout(() => load(q), 250);

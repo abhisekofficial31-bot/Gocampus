@@ -6,7 +6,7 @@ const Order = require('../models/Order');
 const Group = require('../models/Group');
 const User = require('../models/User');
 const { protect, isAdmin } = require('../middleware/auth');
-const { statsFor } = require('../utils/stats');
+const { ratingsFor, usersById } = require('../utils/stats');
 const { str, isClean, isAllowedGoods } = require('../utils/text');
 const { liveFilter, hiddenFor, removeItems, cancelOrders } = require('../utils/bazaar');
 
@@ -20,14 +20,15 @@ const PHOTO = /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/;
 async function present(items, me) {
   const people = new Map();
   const groups = new Map();
-  await Promise.all([...new Set(items.map((i) => String(i.owner)))].map(async (id) => {
-    const u = await User.findById(id).select('name college upiId').lean();
-    if (u) people.set(id, { _id: u._id, name: u.name, college: u.college, hasUpi: !!u.upiId, rating: (await statsFor(u._id)).rating });
-  }));
-  await Promise.all([...new Set(items.map((i) => i.group && String(i.group)).filter(Boolean))].map(async (id) => {
-    const g = await Group.findById(id).select('name').lean();
-    if (g) groups.set(id, { _id: g._id, name: g.name });
-  }));
+  const ownerIds = [...new Set(items.map((i) => String(i.owner)))];
+  const groupIds = [...new Set(items.map((i) => i.group && String(i.group)).filter(Boolean))];
+  const [owners, rating, found] = await Promise.all([
+    usersById(User, ownerIds, 'name college upiId'),
+    ratingsFor(ownerIds),
+    groupIds.length ? Group.find({ _id: { $in: groupIds } }).select('name').lean() : [],
+  ]);
+  for (const [id, u] of owners) people.set(id, { _id: u._id, name: u.name, college: u.college, hasUpi: !!u.upiId, rating: rating(id) });
+  for (const g of found) groups.set(String(g._id), { _id: g._id, name: g.name });
   return items.map((item) => {
     const i = item.toObject ? item.toObject() : item;
     const { room, ...rest } = i;
@@ -38,12 +39,13 @@ async function present(items, me) {
 
 // An order as one of its two people sees it: now they get each other's phone and the room.
 async function presentOrders(orders, me) {
+  const others = await usersById(User, [...new Set(orders.map((o) => String(String(o.seller) === String(me) ? o.buyer : o.seller)).filter((x) => x !== 'null' && x !== 'undefined'))], 'name phone upiId');
   return Promise.all(orders.map(async (order) => {
     const o = order.toObject ? order.toObject() : order;
     const iSell = String(o.seller) === String(me);
     const otherId = iSell ? o.buyer : o.seller;
     const open = o.status === 'reserved';
-    const u = otherId && (await User.findById(otherId).select('name phone upiId').lean());
+    const u = otherId && others.get(String(otherId));
     const { room, buyer, seller, ...rest } = o;
     const payTo = open && !iSell && o.pay === 'upi' && u?.upiId ? { upi: u.upiId, name: u.name } : undefined;
     return { ...rest, ...(open ? { room } : {}), iSell, ...(payTo ? { payTo } : {}), other: u ? { name: u.name, ...(open && u.phone ? { phone: u.phone } : {}) } : null };
@@ -111,7 +113,7 @@ router.post('/', async (req, res, next) => {
     const group = g ? g._id : null;
     if (live >= 10) return res.status(429).json({ message: 'You can have 10 posts up at a time.' });
 
-    const qty = kind === 'wanted' ? 1 : Number(req.body.qty || 1);
+    const qty = kind === 'wanted' ? 1 : (req.body.qty === undefined ? 1 : Number(req.body.qty));
     if (!Number.isInteger(qty)) return res.status(400).json({ message: 'How many must be a whole number' });
     const item = await Item.create({
       owner: me, kind, title, description, hostel, room, timing, group,
@@ -191,7 +193,7 @@ router.delete('/:id', async (req, res, next) => {
 router.post('/:id/order', async (req, res, next) => {
   try {
     const me = req.user._id;
-    const qty = Number(req.body.qty || 1);
+    const qty = (req.body.qty === undefined ? 1 : Number(req.body.qty));
     if (!Number.isInteger(qty) || qty < 1) return res.status(400).json({ message: 'Choose how many' });
     const open = await Order.countDocuments({ status: 'reserved', $or: [{ buyer: me }, { seller: me }] });
     if (open >= 20) return res.status(429).json({ message: 'Finish some of your open orders first.' });
