@@ -120,7 +120,6 @@ export default function Item() {
         </div>
       ) : (
         <>
-          <p className="muted small">{wanted ? 'You get their room and phone after you say you have it.' : 'Room number and phone show after you buy. Pay from your balance or by UPI.'}</p>
           {!wanted && (
             <fieldset className="field">
               <legend className="field-label">How will you pay?</legend>
@@ -131,7 +130,7 @@ export default function Item() {
                 </label>
                 <label className={canUpi ? '' : 'off'}>
                   <input type="radio" name="pay" disabled={!canUpi} checked={way === 'upi'} onChange={() => setPay('upi')} />
-                  <span><i aria-hidden="true">📲</i><b>UPI</b><small>{canUpi ? 'opens your UPI app' : 'this seller has no UPI ID'}</small></span>
+                  <span><i aria-hidden="true">📲</i><b>UPI</b>{!canUpi && <small>this seller has no UPI ID</small>}</span>
                 </label>
               </div>
             </fieldset>

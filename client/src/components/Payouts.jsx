@@ -34,7 +34,6 @@ export default function Payouts() {
         <div className="panel report-row" key={w._id}>
           <p><strong>₹{w.amount}</strong> to <b>{w.upi}</b></p>
           <p className="muted">{w.user?.name} ({w.user?.email}) {w.user?.phone}</p>
-          <p className="muted small">Send it from your UPI app first, then tap Paid.</p>
           <div className="chit-actions">
             <ConfirmButton onConfirm={() => act(w._id, 'paid')} confirmLabel="Tap again: I sent it">Paid</ConfirmButton>
             <ConfirmButton onConfirm={() => act(w._id, 'reject')} confirmLabel="Tap again to refuse">Refuse and return money</ConfirmButton>

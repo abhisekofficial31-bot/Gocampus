@@ -39,7 +39,6 @@ export default function Wallet() {
           <input id="wallet-upi" value={upi} onChange={(e) => setUpi(e.target.value)} placeholder="name@bank" autoCapitalize="none" autoCorrect="off" maxLength={60} />
           <button className="btn btn-secondary btn-sm" disabled={busy}>Save</button>
         </div>
-        <p className="muted small">Buyers who pay by UPI go straight to your UPI app. A phone number alone will not work.</p>
       </form>
       <form onSubmit={(e) => { e.preventDefault(); run(() => api.post('/wallet/withdraw', { amount: Number(amount) }).then(() => setAmount('')), 'Withdrawal asked. It will be sent to your UPI ID.'); }}>
         <label className="field-label" htmlFor="wallet-amt">Withdraw (any amount, from ₹1)</label>
