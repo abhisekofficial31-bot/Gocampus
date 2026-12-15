@@ -100,15 +100,15 @@ router.post('/', async (req, res, next) => {
     if (photos.length > 3 || photos.some((p) => typeof p !== 'string' || p.length > 600000 || !PHOTO.test(p))) {
       return res.status(400).json({ message: 'Add up to 3 photos, each a small JPEG' });
     }
-    let group = null;
-    if (req.body.group) {
-      const g = await Group.findOne({ _id: req.body.group, members: me });
-      if (!g) return res.status(404).json({ message: 'Group not found' });
-      group = g._id;
-    }
-    // old posts that ended days ago are cleared away to save space
-    await removeItems({ owner: me, status: 'active', expiresAt: { $lt: new Date(Date.now() - 72 * HOUR) } });
-    const live = await Item.countDocuments({ owner: me, status: 'active', expiresAt: { $gt: new Date() } });
+    // independent checks run together, not one after another
+    const [g, , live] = await Promise.all([
+      req.body.group ? Group.findOne({ _id: req.body.group, members: me }) : null,
+      // old posts that ended days ago are cleared away to save space
+      removeItems({ owner: me, status: 'active', expiresAt: { $lt: new Date(Date.now() - 72 * HOUR) } }),
+      Item.countDocuments({ owner: me, status: 'active', expiresAt: { $gt: new Date() } }),
+    ]);
+    if (req.body.group && !g) return res.status(404).json({ message: 'Group not found' });
+    const group = g ? g._id : null;
     if (live >= 10) return res.status(429).json({ message: 'You can have 10 posts up at a time.' });
 
     const qty = kind === 'wanted' ? 1 : Number(req.body.qty || 1);
@@ -118,7 +118,7 @@ router.post('/', async (req, res, next) => {
       price: Number(req.body.price), qty, left: qty, category: req.body.category || 'other',
       photoCount: photos.length, expiresAt: new Date(Date.now() + minutes * 60000),
     });
-    for (let index = 0; index < photos.length; index += 1) await ItemPhoto.create({ item: item._id, index, data: photos[index] });
+    if (photos.length) await ItemPhoto.insertMany(photos.map((data, index) => ({ item: item._id, index, data })));
     res.status(201).json({ item: (await present([item], me))[0] });
   } catch (e) {
     next(e);
