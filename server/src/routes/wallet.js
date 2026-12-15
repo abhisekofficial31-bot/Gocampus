@@ -11,7 +11,7 @@ router.get('/', async (req, res, next) => {
   try {
     const me = await User.findById(req.user._id).select('balance upiId').lean();
     const withdrawals = await Withdrawal.find({ user: me._id }).sort({ createdAt: -1 }).limit(15).lean();
-    res.json({ balance: me.balance, upiId: me.upiId, withdrawals });
+    res.json({ balance: me.balance || 0, upiId: me.upiId || '', withdrawals });
   } catch (e) {
     next(e);
   }
