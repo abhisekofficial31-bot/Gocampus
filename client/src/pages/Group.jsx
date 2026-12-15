@@ -6,7 +6,7 @@ import { Mascot, CREW } from '../components/Crew';
 import ItemTicket from '../components/ItemTicket';
 import PhotoViewer from '../components/PhotoViewer';
 import ConfirmButton from '../components/ConfirmButton';
-import { useItemsChanged, useNow } from '../utils/bazaar';
+import { useItemsChanged, useLive, useNow } from '../utils/bazaar';
 import { Faces } from './Groups';
 
 export default function Group() {
@@ -19,21 +19,19 @@ export default function Group() {
   const [viewing, setViewing] = useState(null);
   const now = useNow();
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (o) => {
     try {
       const [g, list] = await Promise.all([api.get(`/groups/${id}`), api.get('/items', { params: { group: id } })]);
       setGroup(g.data.group);
       setItems(list.data.items);
     } catch (err) {
+      if (o?.quiet) return;
       toast(errMsg(err), 'error');
       navigate('/groups', { replace: true });
     }
   }, [id, toast, navigate]);
-  useEffect(() => {
-    load();
-    const poll = setInterval(() => { if (!document.hidden) load(); }, 45000);
-    return () => clearInterval(poll);
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
+  useLive(load, 4000);
   useItemsChanged(load);
 
   if (!group) return <div className="wrap page"><div className="skeleton" /></div>;

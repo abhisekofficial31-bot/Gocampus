@@ -43,7 +43,7 @@ export default function PhotoViewer({ item, onClose, action }) {
       <div className="viewer-bar">
         <div>
           <b>{item.title}</b>
-          <span>by {item.owner?.name} · {item.hostel}</span>
+          <span>{[`by ${item.owner?.name}`, item.hostel].filter(Boolean).join(' · ')}</span>
         </div>
         {action}
       </div>

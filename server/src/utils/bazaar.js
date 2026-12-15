@@ -36,7 +36,10 @@ exports.cancelOrders = async (filter) => {
   const orders = await Order.find({ ...filter, status: 'reserved' }).lean();
   for (const o of orders) {
     const done = await Order.findOneAndUpdate({ _id: o._id, status: 'reserved' }, { status: 'cancelled' }, { new: true });
-    if (done) await Item.updateOne({ _id: o.item }, { $inc: { left: o.qty } });
+    if (!done) continue;
+    await Item.updateOne({ _id: o.item }, { $inc: { left: o.qty } });
+    // money held for this order goes back to the buyer
+    if (o.pay === 'balance' && o.buyer) await User.updateOne({ _id: o.buyer }, { $inc: { balance: o.total } });
   }
 };
 

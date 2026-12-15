@@ -62,3 +62,16 @@ export async function shrinkPhoto(file) {
     URL.revokeObjectURL(url);
   }
 }
+
+// Refresh a screen every few seconds while it is visible, and the moment the app comes back to the front.
+export function useLive(load, ms = 4000) {
+  useEffect(() => {
+    const tick = () => { if (!document.hidden) load({ quiet: true }); };
+    const id = setInterval(tick, ms);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick); };
+  }, [load, ms]);
+}
+
+export const upiLink = (payTo, total, title) =>
+  `upi://pay?pa=${encodeURIComponent(payTo.upi)}&pn=${encodeURIComponent(payTo.name)}&am=${total}.00&cu=INR&tn=${encodeURIComponent(`GoCampus ${title}`.slice(0, 40))}`;

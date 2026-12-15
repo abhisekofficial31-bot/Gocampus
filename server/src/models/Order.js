@@ -13,6 +13,8 @@ const orderSchema = new mongoose.Schema(
     hostel: String,
     room: String,
     timing: String,
+    pay: { type: String, enum: ['balance', 'upi', 'cash'], default: 'cash' },
+    total: { type: Number, default: 0 },
     status: { type: String, enum: ['reserved', 'delivered', 'cancelled'], default: 'reserved' },
   },
   { timestamps: true }

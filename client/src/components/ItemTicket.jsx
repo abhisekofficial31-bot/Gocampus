@@ -24,7 +24,7 @@ export default function ItemTicket({ item, now, onPhotos }) {
         <span className="ticket-icon" style={{ background: cat.color }} aria-hidden="true">{cat.icon}</span>
         <div className="ticket-text">
           <h3><Link to={`/item/${item._id}`}>{item.title}</Link></h3>
-          <p>{item.hostel}{item.owner?.name && ` · ${item.mine ? 'you' : item.owner.name}`}</p>
+          <p>{[item.hostel, item.owner?.name && (item.mine ? 'you' : item.owner.name)].filter(Boolean).join(' · ')}</p>
           <div className="ticket-tags">
             <TimeLeft item={item} now={now} />
             {!wanted && <PhotoButton item={item} onClick={onPhotos} />}
