@@ -1,0 +1,9 @@
+/* Twemoji as a color font (COLR v0; font under the SIL Open Font License, artwork CC-BY 4.0, see LICENSE-twemoji.txt).
+   Works the same in Chrome, Safari and Firefox, so emoji look alike on every phone and computer. */
+@font-face {
+  font-family: 'Twemoji';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./twemoji.woff2) format('woff2');
+}

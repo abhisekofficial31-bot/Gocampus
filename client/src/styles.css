@@ -19,8 +19,8 @@
   --mint: #19b37a;
   --line: #d5dde8;
 
-  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
-  --font-body: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Twemoji', system-ui, sans-serif;
+  --font-body: 'Bricolage Grotesque', 'Twemoji', system-ui, sans-serif;
 
   --radius-s: 10px;
   --radius-m: 22px;

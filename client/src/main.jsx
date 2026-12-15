@@ -9,6 +9,7 @@ import '@fontsource/bricolage-grotesque/500.css';
 import '@fontsource/bricolage-grotesque/700.css';
 import '@fontsource/bricolage-grotesque/800.css';
 import '@fontsource/unbounded/900.css';
+import './fonts/emoji.css';
 import './styles.css';
 import { Capacitor } from '@capacitor/core';
 import { App as NativeApp } from '@capacitor/app';
