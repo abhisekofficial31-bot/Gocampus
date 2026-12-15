@@ -8,6 +8,8 @@ const userSchema = new mongoose.Schema(
     password: { type: String, required: true, minlength: 6, select: false },
     college: { type: String, trim: true, default: '' },
     phone: { type: String, trim: true, maxlength: 15, default: '' }, // shown only to the other person on an accepted task
+    upiId: { type: String, trim: true, lowercase: true, maxlength: 60, default: '' }, // seller's UPI, shown only to a buyer paying by UPI
+    balance: { type: Number, default: 0, min: 0 }, // whole rupees held in the app
     blocked: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     banned: { type: Boolean, default: false },
     acceptedTermsAt: Date,

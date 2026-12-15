@@ -7,7 +7,7 @@ import ReportBox from './ReportBox';
 import PhotoViewer from './PhotoViewer';
 import { Mascot } from './Crew';
 import { TimeLeft, PhotoButton } from './ItemTicket';
-import { categoryOf, itemsChanged, useItemsChanged, useNow } from '../utils/bazaar';
+import { categoryOf, itemsChanged, upiLink, useItemsChanged, useLive, useNow } from '../utils/bazaar';
 
 const STATUS = { delivered: 'done ✅', cancelled: 'cancelled' };
 
@@ -30,10 +30,20 @@ function Order({ order, act, reload }) {
           <span className={`timer ${open ? '' : 'over'}`}>{open ? (order.iSell ? 'new order 🔔' : 'go pick it up') : STATUS[order.status]}</span>
         </div>
       </div>
+      <p className="pay-line">
+        {order.pay === 'balance' && (order.iSell
+          ? (order.status === 'delivered' ? `💰 ₹${order.total} added to your balance` : `💰 Paid from balance. ₹${order.total} reaches you when you mark it delivered.`)
+          : `💰 Paid ₹${order.total} from your balance${order.status === 'cancelled' ? ' (refunded)' : ''}`)}
+        {order.pay === 'upi' && (order.iSell ? `📲 ${name} pays ₹${order.total} by UPI. Check your UPI app.` : `📲 Pay ₹${order.total} by UPI`)}
+      </p>
+      {open && order.payTo && (
+        <a className="btn btn-primary btn-sm btn-block" href={upiLink(order.payTo, order.total, order.title)}>Pay ₹{order.total} with UPI 📲</a>
+      )}
+      {open && order.payTo && <p className="muted small">UPI ID: {order.payTo.upi}. If your UPI app does not open, pay to this ID.</p>}
       {open && (
         <>
           <div className="pickup">
-            <span>{order.hostel}</span>
+            {order.hostel && <span>{order.hostel}</span>}
             {order.room && <strong>Room {order.room}</strong>}
             {order.timing && <small>{order.timing}</small>}
           </div>
@@ -55,15 +65,12 @@ export default function BazaarActivity({ tab, fresh }) {
   const [viewing, setViewing] = useState(null);
   const now = useNow(15000);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (o) => {
     try { setData((await api.get('/items/mine')).data); }
-    catch (err) { toast(errMsg(err), 'error'); setData({ items: [], selling: [], buying: [] }); }
+    catch (err) { if (!o?.quiet) { toast(errMsg(err), 'error'); setData((cur) => cur || { items: [], selling: [], buying: [] }); } }
   }, [toast]);
-  useEffect(() => {
-    load();
-    const poll = setInterval(() => { if (!document.hidden) load(); }, 30000);
-    return () => clearInterval(poll);
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
+  useLive(load, 3000);
   useItemsChanged(load);
 
   const act = async (call, message) => {

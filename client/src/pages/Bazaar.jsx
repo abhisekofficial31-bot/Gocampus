@@ -5,7 +5,7 @@ import { useToast } from '../components/Toast';
 import { Mascot, CREW } from '../components/Crew';
 import ItemTicket from '../components/ItemTicket';
 import PhotoViewer from '../components/PhotoViewer';
-import { CATEGORIES, categoryOf, useItemsChanged, useNow } from '../utils/bazaar';
+import { CATEGORIES, categoryOf, useItemsChanged, useLive, useNow } from '../utils/bazaar';
 
 export default function Bazaar() {
   const toast = useToast();
@@ -16,19 +16,15 @@ export default function Bazaar() {
   const [viewing, setViewing] = useState(null);
   const now = useNow();
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (o) => {
     try {
       setItems((await api.get('/items')).data.items);
     } catch (err) {
-      toast(errMsg(err), 'error');
-      setItems([]);
+      if (!o?.quiet) { toast(errMsg(err), 'error'); setItems((cur) => cur || []); }
     }
   }, [toast]);
-  useEffect(() => {
-    load();
-    const poll = setInterval(() => { if (!document.hidden) load(); }, 45000);
-    return () => clearInterval(poll);
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
+  useLive(load, 4000);
   useItemsChanged(load);
 
   const q = search.trim().toLowerCase();
@@ -58,7 +54,7 @@ export default function Bazaar() {
           <div className="featured-copy">
             <span className="flag">🔥 just dropped</span>
             <h2>{newest.title}</h2>
-            <p>{newest.hostel} · by {newest.owner?.name}</p>
+            <p>{[newest.hostel, `by ${newest.owner?.name}`].filter(Boolean).join(' · ')}</p>
           </div>
           <span className="featured-emoji" aria-hidden="true">{categoryOf(newest.category).icon}</span>
           <div className="featured-actions">

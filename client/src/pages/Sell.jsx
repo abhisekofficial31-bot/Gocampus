@@ -123,8 +123,8 @@ export default function Sell() {
             <textarea id="sell-desc" value={form.description} onChange={set('description')} maxLength={500} placeholder="Sealed pack, 50 g, expiry date…" />
           </div>
           <div className="two">
-            {field('hostel', 'Hostel / block', { placeholder: 'Hostel 7', maxLength: 40, required: true })}
-            {field('room', 'Room no.', { placeholder: '214', maxLength: 20 })}
+            {field('hostel', form.group ? 'Hostel / block (optional)' : 'Hostel / block', { placeholder: 'Hostel 7', maxLength: 40, required: !form.group })}
+            {field('room', 'Room no. (optional)', { placeholder: '214', maxLength: 20 })}
           </div>
           {field('timing', 'When are you there?', { placeholder: 'Evening, after 6 pm', maxLength: 80 })}
           <p className="muted small">🔒 Room number and phone are shown only to the person you’re dealing with.{!user?.phone && ' You have no phone number on your account, so they cannot call you.'}</p>

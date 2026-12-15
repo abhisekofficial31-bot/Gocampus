@@ -11,7 +11,7 @@ const itemSchema = new mongoose.Schema(
     qty: { type: Number, min: 1, max: 99, default: 1 },
     left: { type: Number, min: 0, max: 99, default: 1 },
     category: { type: String, enum: ['snacks', 'books', 'rides', 'stuff', 'other'], default: 'other' },
-    hostel: { type: String, required: [true, 'Say which hostel or block'], trim: true, maxlength: 40 },
+    hostel: { type: String, required: [function () { return !this.group; }, 'Say which hostel or block'], trim: true, maxlength: 40, default: '' },
     room: { type: String, trim: true, maxlength: 20, default: '' }, // only shown to the other person on an order
     timing: { type: String, trim: true, maxlength: 80, default: '' },
     group: { type: mongoose.Schema.Types.ObjectId, ref: 'Group', default: null }, // null: whole campus

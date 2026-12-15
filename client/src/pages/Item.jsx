@@ -7,7 +7,7 @@ import PhotoViewer from '../components/PhotoViewer';
 import ReportBox from '../components/ReportBox';
 import ConfirmButton from '../components/ConfirmButton';
 import { TimeLeft } from '../components/ItemTicket';
-import { categoryOf, itemsChanged, useItemsChanged, useNow } from '../utils/bazaar';
+import { categoryOf, itemsChanged, useItemsChanged, useLive, useNow } from '../utils/bazaar';
 
 export default function Item() {
   const { id } = useParams();
@@ -20,14 +20,18 @@ export default function Item() {
   const [viewing, setViewing] = useState(false);
   const now = useNow();
 
-  const load = useCallback(async () => {
+  const [wallet, setWallet] = useState(null);
+  const [pay, setPay] = useState('');
+  const load = useCallback(async (o) => {
     try {
       setItem((await api.get(`/items/${id}`)).data.item);
     } catch (err) {
-      setGone(errMsg(err));
+      if (!o?.quiet || err.response?.status === 404) setGone(errMsg(err));
     }
+    api.get('/wallet').then((r) => setWallet(r.data)).catch(() => {});
   }, [id]);
   useEffect(() => { load(); }, [load]);
+  useLive(load, 4000);
   useItemsChanged(load);
 
   if (gone) {
@@ -46,11 +50,15 @@ export default function Item() {
   const wanted = item.kind === 'wanted';
   const open = item.left > 0 && new Date(item.expiresAt) > now;
   const count = Math.min(qty, item.left || 1);
+  const total = item.price * count;
+  const canBalance = (wallet?.balance ?? 0) >= total;
+  const canUpi = !!item.owner?.hasUpi;
+  const way = pay || (canUpi ? 'upi' : 'balance');
 
   const order = async () => {
     setBusy(true);
     try {
-      const res = await api.post(`/items/${item._id}/order`, { qty: count });
+      const res = await api.post(`/items/${item._id}/order`, { qty: count, pay: way });
       itemsChanged();
       navigate('/my-tasks?tab=' + (wanted ? 'selling' : 'bought'), { state: { fresh: res.data.order._id } });
     } catch (err) {
@@ -101,7 +109,7 @@ export default function Item() {
         <Mascot size={46} />
         <div>
           <b>{item.mine ? 'You' : item.owner?.name}{item.owner?.rating > 0 && ` · ⭐ ${item.owner.rating}`}</b>
-          <span>📍 {item.hostel}{item.mine && item.room && `, room ${item.room}`}{item.timing && ` · ${item.timing}`}</span>
+          <span>{[item.hostel && `📍 ${item.hostel}${item.mine && item.room ? `, room ${item.room}` : ''}`, item.timing].filter(Boolean).join(' · ') || '📍 Details after you buy'}</span>
         </div>
       </div>
 
@@ -113,6 +121,21 @@ export default function Item() {
       ) : (
         <>
           <p className="muted small">{wanted ? 'You get their room and phone after you say you have it.' : 'Room number and phone show after you buy. Pay by cash or UPI when you get it.'}</p>
+          {!wanted && (
+            <fieldset className="field">
+              <legend className="field-label">How will you pay?</legend>
+              <div className="audience">
+                <label>
+                  <input type="radio" name="pay" checked={way === 'balance'} onChange={() => setPay('balance')} />
+                  <span><i aria-hidden="true">💰</i><b>Balance</b><small>{wallet ? `₹${wallet.balance} in your balance${canBalance ? '' : ' (not enough)'}` : '…'}</small></span>
+                </label>
+                <label className={canUpi ? '' : 'off'}>
+                  <input type="radio" name="pay" disabled={!canUpi} checked={way === 'upi'} onChange={() => setPay('upi')} />
+                  <span><i aria-hidden="true">📲</i><b>UPI</b><small>{canUpi ? 'opens your UPI app' : 'this seller has no UPI ID'}</small></span>
+                </label>
+              </div>
+            </fieldset>
+          )}
           <div className="buy-bar">
             {!wanted && (
               <div className="counter">
@@ -121,8 +144,8 @@ export default function Item() {
                 <button type="button" onClick={() => setQty(Math.min(item.left, count + 1))} aria-label="One more">+</button>
               </div>
             )}
-            <button type="button" className="btn btn-primary" disabled={busy || !open} onClick={order}>
-              {!open ? 'No longer available' : busy ? 'One moment…' : wanted ? 'I have it 🙌' : `I’ll buy it · ₹${item.price * count}`}
+            <button type="button" className="btn btn-primary" disabled={busy || !open || (!wanted && ((way === 'balance' && !canBalance) || (way === 'upi' && !canUpi)))} onClick={order}>
+              {!open ? 'No longer available' : busy ? 'One moment…' : wanted ? 'I have it 🙌' : `I’ll buy it · ₹${total}`}
             </button>
           </div>
           <ReportBox itemId={item._id} onDone={() => navigate('/bazaar')} />

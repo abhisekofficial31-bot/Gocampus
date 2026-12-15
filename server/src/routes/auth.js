@@ -74,12 +74,16 @@ router.get('/me', protect, async (req, res, next) => {
 });
 
 // Delete my account and personal data (required by both app stores)
+const Withdrawal = require('../models/Withdrawal');
 router.delete('/me', protect, async (req, res, next) => {
   try {
     const me = await User.findById(req.user._id).select('+password');
     const password = typeof req.body.password === 'string' ? req.body.password : '';
     if (!(await me.matchPassword(password))) return res.status(400).json({ message: 'Wrong password' });
     const id = me._id;
+    if (me.balance > 0) return res.status(400).json({ message: 'Withdraw your balance first, then delete the account.' });
+    if (await Withdrawal.countDocuments({ user: id, status: 'pending' })) return res.status(400).json({ message: 'You have a withdrawal waiting to be paid. Delete the account after it is paid.' });
+    if (await Order.countDocuments({ buyer: id, status: 'reserved', pay: 'balance' })) return res.status(400).json({ message: 'Finish or cancel your open orders paid by balance first.' });
     // tasks I was helping with go back to open; my unfinished tasks are removed
     await Task.updateMany({ acceptedBy: id, status: 'accepted' }, { status: 'pending', acceptedBy: null });
     await Task.deleteMany({ postedBy: id, status: { $ne: 'completed' } });

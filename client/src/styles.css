@@ -766,3 +766,17 @@ fieldset.field { border: 0; padding: 0; min-width: 0; }
   .tabbar-crew a { padding: 0 9px; min-width: 42px; gap: 6px; }
   .tabbar-crew .add-btn { display: grid; place-items: center; width: 46px; height: 46px; flex: none; padding: 0; border: 0; border-radius: 50%; background: var(--blue); color: #fff; cursor: pointer; }
 }
+
+/* Balance, UPI */
+.wallet { margin-bottom: 18px; }
+.wallet form { margin-top: 14px; }
+.wallet-top { display: flex; justify-content: space-between; align-items: baseline; }
+.wallet-top span { font-weight: 800; color: var(--muted); }
+.wallet-top strong { font: 900 2rem var(--font-money); letter-spacing: -0.04em; }
+.wallet-row { display: flex; gap: 8px; margin: 4px 0; }
+.wallet-row input { flex: 1; min-width: 0; }
+.wallet-list { list-style: none; margin: 14px 0 0; padding: 0; }
+.wallet-list li { display: flex; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.wallet-list span { color: var(--muted); }
+.pay-line { margin-top: 10px; font-weight: 800; font-size: 0.85rem; }
+.audience .off { opacity: 0.5; }

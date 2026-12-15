@@ -21,8 +21,8 @@ async function present(items, me) {
   const people = new Map();
   const groups = new Map();
   await Promise.all([...new Set(items.map((i) => String(i.owner)))].map(async (id) => {
-    const u = await User.findById(id).select('name college').lean();
-    if (u) people.set(id, { _id: u._id, name: u.name, college: u.college, rating: (await statsFor(u._id)).rating });
+    const u = await User.findById(id).select('name college upiId').lean();
+    if (u) people.set(id, { _id: u._id, name: u.name, college: u.college, hasUpi: !!u.upiId, rating: (await statsFor(u._id)).rating });
   }));
   await Promise.all([...new Set(items.map((i) => i.group && String(i.group)).filter(Boolean))].map(async (id) => {
     const g = await Group.findById(id).select('name').lean();
@@ -43,9 +43,10 @@ async function presentOrders(orders, me) {
     const iSell = String(o.seller) === String(me);
     const otherId = iSell ? o.buyer : o.seller;
     const open = o.status === 'reserved';
-    const u = otherId && (await User.findById(otherId).select('name phone').lean());
+    const u = otherId && (await User.findById(otherId).select('name phone upiId').lean());
     const { room, buyer, seller, ...rest } = o;
-    return { ...rest, ...(open ? { room } : {}), iSell, other: u ? { name: u.name, ...(open && u.phone ? { phone: u.phone } : {}) } : null };
+    const payTo = open && !iSell && o.pay === 'upi' && u?.upiId ? { upi: u.upiId, name: u.name } : undefined;
+    return { ...rest, ...(open ? { room } : {}), iSell, ...(payTo ? { payTo } : {}), other: u ? { name: u.name, ...(open && u.phone ? { phone: u.phone } : {}) } : null };
   }));
 }
 
@@ -200,15 +201,38 @@ router.post('/:id/order', async (req, res, next) => {
     const item = await Item.findOneAndUpdate({ ...live, _id: req.params.id, left: { $gt: qty - 1 } }, { $inc: { left: -qty } }, { new: true });
     if (!item) return res.status(409).json({ message: 'Sorry, that is no longer available' });
     const wanted = item.kind === 'wanted';
+    const total = item.price * qty;
+    const pay = wanted ? 'cash' : req.body.pay;
+    const undo = () => Item.updateOne({ _id: item._id }, { $inc: { left: qty } });
+    if (!['balance', 'upi', 'cash'].includes(pay) || (!wanted && pay === 'cash')) {
+      await undo();
+      return res.status(400).json({ message: 'Choose how to pay' });
+    }
+    if (pay === 'upi') {
+      const seller = await User.findById(item.owner).select('upiId').lean();
+      if (!seller?.upiId) {
+        await undo();
+        return res.status(400).json({ message: 'This seller has not added a UPI ID. Pay by balance instead.' });
+      }
+    }
+    if (pay === 'balance') {
+      // take the money only if the balance covers it
+      const paid = await User.findOneAndUpdate({ _id: me, balance: { $gte: total } }, { $inc: { balance: -total } }, { new: true });
+      if (!paid) {
+        await undo();
+        return res.status(402).json({ message: 'Your balance is too low for this' });
+      }
+    }
     let order;
     try {
       order = await Order.create({
         item: item._id, qty, title: item.title, category: item.category, price: item.price,
         hostel: item.hostel, room: item.room, timing: item.timing,
-        buyer: wanted ? item.owner : me, seller: wanted ? me : item.owner,
+        pay, total, buyer: wanted ? item.owner : me, seller: wanted ? me : item.owner,
       });
     } catch (e) {
-      await Item.updateOne({ _id: item._id }, { $inc: { left: qty } });
+      if (pay === 'balance') await User.updateOne({ _id: me }, { $inc: { balance: total } });
+      await undo();
       throw e;
     }
     res.status(201).json({ order: (await presentOrders([order], me))[0] });
@@ -229,6 +253,8 @@ router.patch('/orders/:id/:action', async (req, res, next) => {
     } else if (action === 'delivered') {
       const done = await Order.findOneAndUpdate({ _id: id, status: 'reserved', seller: me }, { status: 'delivered' }, { new: true });
       if (!done) return res.status(409).json({ message: 'Only the person handing it over can mark this' });
+      // balance payments reach the seller now that it is handed over
+      if (done.pay === 'balance') await User.updateOne({ _id: me }, { $inc: { balance: done.total } });
     } else {
       return res.status(404).json({ message: 'Route not found' });
     }

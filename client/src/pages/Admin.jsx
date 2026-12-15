@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import api, { errMsg } from '../api';
 import ConfirmButton from '../components/ConfirmButton';
 import PhotoViewer from '../components/PhotoViewer';
+import Payouts from '../components/Payouts';
 import { useToast } from '../components/Toast';
 
 export default function Admin() {
@@ -23,6 +24,8 @@ export default function Admin() {
   return (
     <div className="wrap page">
       <div className="page-head"><div><h1>Moderation</h1><p className="sub">Handle each report within 24 hours.</p></div></div>
+      <Payouts />
+      <h2 className="section-title">Reports</h2>
       {reports === null ? <div className="skeleton" /> : reports.length === 0 ? (
         <div className="empty"><h3>No open reports</h3></div>
       ) : reports.map((r) => (

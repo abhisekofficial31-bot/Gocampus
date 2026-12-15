@@ -18,7 +18,7 @@ export function Privacy() {
   return (
     <Page title="Privacy Policy">
       <h2>What we collect</h2>
-      <p>Name, email, password (stored only as a hash), college and phone number if you give them, the tasks you post or accept, ratings, review comments, reports and blocks. For the Bazaar: what you put up, the photos you add, your hostel and room number, your orders and your groups. We also keep your IP address for a short time to stop abuse.</p>
+      <p>Name, email, password (stored only as a hash), college and phone number if you give them, the tasks you post or accept, ratings, review comments, reports and blocks. For the Bazaar: what you put up, the photos you add, your hostel and room number, your orders, your balance, your UPI ID if you add one, and your groups. We also keep your IP address for a short time to stop abuse.</p>
       <h2>Why</h2>
       <p>To run your account, match tasks between students, show ratings and keep the service safe. We do not show ads, track you across apps or sell your data.</p>
       <h2>Who can see it</h2>
@@ -39,7 +39,7 @@ export function Terms() {
       <h2>Your responsibilities</h2>
       <p>You must be 18 or older, give true information and follow your college rules and the law.</p>
       <h2>Not allowed</h2>
-      <p>There is zero tolerance for abusive, hateful, sexual, violent or illegal content or behaviour. You may not ask anyone to buy or deliver drugs, alcohol, tobacco, weapons or other restricted items, to complete academic work for someone else, or to do anything unsafe. In the Bazaar you may not sell or ask for any of these either, nor medicines, stolen or counterfeit goods, or unsafe or expired food. Only post photos you have the right to share.</p>
+      <p>There is zero tolerance for abusive, hateful, sexual, violent or illegal content or behaviour. You may not ask anyone to buy or deliver drugs, alcohol, tobacco, weapons or other restricted items, to complete academic work for someone else, or to do anything unsafe. In the Bazaar you may not sell or ask for any of these either, nor medicines, stolen or counterfeit goods, or unsafe or expired food. Only post photos you have the right to share. Money in your GoCampus balance comes from Bazaar sales paid by balance. You can ask to withdraw any amount of it to your UPI ID, and we send it by hand, usually within a day or two. A UPI payment goes directly between students; GoCampus does not hold it or check that it was made.</p>
       <h2>Reports and enforcement</h2>
       <p>Use Report on any task or Bazaar post to flag it, and Block to stop seeing a person. We review reports within 24 hours and remove content or suspend accounts that break these terms.</p>
       <h2>No warranty</h2>
