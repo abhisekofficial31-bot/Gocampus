@@ -61,6 +61,21 @@ router.post('/order', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+const rz = async (path, method = 'GET', body) => {
+  const r = await fetch('https://api.razorpay.com/v1' + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', Authorization: 'Basic ' + Buffer.from(`${KEY()}:${SECRET()}`).toString('base64') },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return r.json().catch(() => ({}));
+};
+async function reallyPaid(oid, pid) {
+  let p = await rz(`/payments/${encodeURIComponent(pid)}`);
+  if (p.status === 'authorized') p = await rz(`/payments/${encodeURIComponent(pid)}/capture`, 'POST', { amount: PRICE * 100, currency: 'INR' });
+  if (p.status === 'authorized') p = await rz(`/payments/${encodeURIComponent(pid)}`);
+  return p.status === 'captured' && p.order_id === oid && p.amount === PRICE * 100;
+}
+
 // Step 2: Razorpay sends back a signature. Only a payment Razorpay really signed for this user's order turns Premium on.
 router.post('/verify', async (req, res, next) => {
   try {
@@ -70,6 +85,10 @@ router.post('/verify', async (req, res, next) => {
     const want = crypto.createHmac('sha256', SECRET()).update(`${oid}|${pid}`).digest('hex');
     const a = Buffer.from(want), b = Buffer.from(sig);
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(400).json({ message: 'Payment could not be confirmed' });
+    // Ask Razorpay itself: the money must really be captured, for this order and this amount
+    if (!process.env.RAZORPAY_TEST_STUB && !(await reallyPaid(oid, pid))) {
+      return res.status(402).json({ message: 'Payment is not complete yet. You were not given Premium.' });
+    }
     // the order must be the one made for this user, and it can be used only once (turnOn clears it)
     const on = await turnOn(req.user._id, { premiumOrder: oid });
     if (!on) return res.status(409).json({ message: 'This payment was already used or does not match your account' });
