@@ -3,7 +3,12 @@ import api, { errMsg } from '../api';
 import { useToast } from './Toast';
 import { itemsChanged, useItemsChanged, useLive } from '../utils/bazaar';
 
-const WORD = { pending: 'waiting to be paid', paid: 'paid ✅', rejected: 'refused, money returned' };
+const STATUS = {
+  pending: { icon: '⏳', label: 'On the way', note: 'We will send it to your UPI soon' },
+  paid: { icon: '💸', label: 'Paid', note: 'Sent to your UPI' },
+  rejected: { icon: '↩️', label: 'Returned', note: 'Money is back in your balance' },
+};
+const day = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
 // Balance, UPI id and withdrawals
 export default function Wallet() {
@@ -48,9 +53,24 @@ export default function Wallet() {
         </div>
       </form>
       {data.withdrawals.length > 0 && (
-        <ul className="wallet-list">
-          {data.withdrawals.map((w) => <li key={w._id}><b>₹{w.amount}</b> <span>{WORD[w.status]}</span></li>)}
-        </ul>
+        <>
+          <h3 className="payouts-title">Your withdrawals</h3>
+          <ul className="payouts">
+            {data.withdrawals.map((w) => {
+              const st = STATUS[w.status];
+              return (
+                <li key={w._id} className={`payout ${w.status}`}>
+                  <span className="payout-icon" aria-hidden="true">{st.icon}</span>
+                  <span className="payout-text">
+                    <b>₹{w.amount}</b>
+                    <small>{day(w.createdAt)} · {w.upi}</small>
+                  </span>
+                  <span className="payout-status">{st.label}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </section>
   );
