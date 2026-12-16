@@ -12,6 +12,7 @@ const userSchema = new mongoose.Schema(
     balance: { type: Number, default: 0, min: 0 }, // whole rupees held in the app
     premiumStart: Date, // Gigs Premium: 30 days, lets the person accept gigs
     premiumUntil: Date,
+    premiumOrder: { type: String, default: '' }, // Razorpay order waiting for payment
     premiumPaid: { type: Number, default: 0 },
     premiumSettled: { type: Boolean, default: true }, // false while the money-back check is still waiting
     blocked: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],

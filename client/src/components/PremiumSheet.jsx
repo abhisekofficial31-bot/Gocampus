@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import api, { errMsg } from '../api';
 import Sheet from './Sheet';
 import { Mascot, CREW } from './Crew';
@@ -9,14 +9,41 @@ export default function PremiumSheet({ onClose, onBought }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
 
+  const [online, setOnline] = useState(null);
+  useEffect(() => { api.get('/premium/config').then((r) => setOnline(r.data.online), () => setOnline(false)); }, []);
+
+  const done = async () => { itemsChanged(); await onBought(); };
+
+  const loadCheckout = () => new Promise((ok, fail) => {
+    if (window.Razorpay) return ok();
+    const s = document.createElement('script');
+    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    s.onload = ok; s.onerror = () => fail(new Error('Could not load the payment window. Check your internet.'));
+    document.body.appendChild(s);
+  });
+
+  const payOnline = async () => {
+    const o = (await api.post('/premium/order')).data;
+    await loadCheckout();
+    await new Promise((resolve, reject) => {
+      const rz = new window.Razorpay({
+        key: o.keyId, order_id: o.orderId, amount: o.amount, currency: o.currency,
+        name: 'GoCampus', description: 'Gigs Premium, 30 days', theme: { color: '#1f5cff' },
+        handler: (r) => api.post('/premium/verify', r).then(resolve, reject),
+        modal: { ondismiss: () => reject(new Error('Payment cancelled')) },
+      });
+      rz.on('payment.failed', () => reject(new Error('Payment failed. You were not charged.')));
+      rz.open();
+    });
+  };
+
   const buy = async () => {
     setBusy(true); setProblem('');
     try {
-      await api.post('/premium/buy');
-      itemsChanged();
-      await onBought();
+      if (online) await payOnline(); else await api.post('/premium/buy');
+      await done();
     } catch (e) {
-      setProblem(errMsg(e));
+      setProblem(e.response ? errMsg(e) : e.message);
       setBusy(false);
     }
   };
@@ -35,7 +62,7 @@ export default function PremiumSheet({ onClose, onBought }) {
           <br />If you earn nothing in 30 days, we refund your ₹50.
         </p>
         {problem && <p className="form-error" role="alert">{problem}</p>}
-        <button className="btn btn-primary btn-block" onClick={buy} disabled={busy}>{busy ? 'Please wait…' : 'Get Premium for ₹50'}</button>
+        <button className="btn btn-primary btn-block" onClick={buy} disabled={busy || online === null}>{busy ? 'Please wait…' : 'Get Premium for ₹50'}</button>
         <button className="btn btn-ghost btn-block" onClick={onClose}>Not now</button>
       </div>
     </Sheet>
