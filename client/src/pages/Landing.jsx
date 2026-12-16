@@ -58,7 +58,7 @@ export default function Landing() {
                 <div className="chit" style={{ minHeight: 150, background: '#fff' }} />
               </div>
               <div className="front" style={{ position: 'relative' }}>
-                <TaskCard gig={demo}>
+                <TaskCard task={demo}>
                   <button className="btn btn-primary btn-sm" onClick={act}>{label}</button>
                 </TaskCard>
               </div>

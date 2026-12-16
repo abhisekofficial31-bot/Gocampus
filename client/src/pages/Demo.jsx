@@ -99,7 +99,7 @@ export function DemoAvailable() {
       ) : (
         <div className="chit-grid">
           {available.map((j) => (
-            <TaskCard key={j._id} gig={asTask(j)}>
+            <TaskCard key={j._id} task={asTask(j)}>
               <button className="btn btn-primary btn-sm" disabled={busyId === j._id} onClick={() => accept(j._id)}>
                 {busyId === j._id ? 'Accepting…' : 'Accept job'}
               </button>
@@ -186,7 +186,7 @@ export function DemoPost() {
           <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Posting…' : 'Post demo job'}</button>
         </form>
         <aside className="preview" aria-label="Preview">
-          <TaskCard gig={preview} />
+          <TaskCard task={preview} />
         </aside>
       </div>
     </div>
@@ -283,7 +283,7 @@ export function DemoPosted() {
       ) : (
         <div className="chit-grid">
           {posted.map((j) => (
-            <TaskCard key={j._id} gig={asTask(j)} steps>
+            <TaskCard key={j._id} task={asTask(j)} steps>
               {j.status === 'pending' && <p className="chit-note">Waiting for another guest to accept.</p>}
               {j.status === 'accepted' && <OtpBox job={j} onNew={newOtp} />}
               {j.status === 'completed' && <p className="done-note"><Icon name="check" size={18} /> Delivered by {j.partnerName}</p>}
@@ -315,13 +315,13 @@ export function DemoAccepted() {
           {active.length > 0 && <h2 className="section-title">Active delivery</h2>}
           <div className="chit-grid">
             {active.map((j) => (
-              <TaskCard key={j._id} gig={asTask(j)} steps><OtpEntry job={j} /></TaskCard>
+              <TaskCard key={j._id} task={asTask(j)} steps><OtpEntry job={j} /></TaskCard>
             ))}
           </div>
           {done.length > 0 && <h2 className="section-title">Completed</h2>}
           <div className="chit-grid">
             {done.map((j) => (
-              <TaskCard key={j._id} gig={asTask(j)} steps>
+              <TaskCard key={j._id} task={asTask(j)} steps>
                 <p className="done-note"><Icon name="check" size={18} /> Delivery completed</p>
               </TaskCard>
             ))}
