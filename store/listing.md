@@ -9,7 +9,7 @@
 ## Full description
 Stuck in the library and need a printout? GoCampus lets students ask for small errands and lets other students nearby help.
 
-**Gigs** (small errands) — everyone can post and browse; accepting needs Gigs Premium (₹50 for 30 days, refunded if you earn nothing in that time)
+**Gigs** (small errands) — everyone can post and browse; accepting needs Gigs Premium (₹49 for 30 days, refunded if you earn nothing in that time)
 - Post a gig with a location, budget and urgency
 - Browse and search open gigs around your campus
 - Accept a gig and call the other person to coordinate

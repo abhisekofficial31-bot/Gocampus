@@ -10,7 +10,7 @@ export default function PremiumSheet({ onClose, onBought }) {
   const [problem, setProblem] = useState('');
 
   const [online, setOnline] = useState(null);
-  const [price, setPrice] = useState(50);
+  const [price, setPrice] = useState(49);
   useEffect(() => { api.get('/premium/config').then((r) => (setOnline(r.data.online), setPrice(r.data.price)), () => setOnline(false)); }, []);
 
   const done = async () => { itemsChanged(); await onBought(); };

@@ -1,4 +1,4 @@
-// Gigs Premium: Rs 50 for 30 days, needed to accept gigs. Paid from the app balance for now.
+// Gigs Premium: Rs 49 for 30 days, needed to accept gigs. Paid from the app balance for now.
 const router = require('express').Router();
 const User = require('../models/User');
 const Task = require('../models/Task');
@@ -38,7 +38,7 @@ const turnOn = (id, extra = {}) => {
     { new: true });
 };
 
-// Step 1 of paying with Razorpay: make an order for Rs 50 and remember it for this user
+// Step 1 of paying with Razorpay: make an order for Rs 49 and remember it for this user
 router.post('/order', async (req, res, next) => {
   try {
     if (!razorpayOn()) return res.status(503).json({ message: 'Online payment is not switched on yet' });

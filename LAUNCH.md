@@ -77,7 +77,7 @@ push notifications is the usual next step.
 
 ## Gigs Premium payment (Razorpay)
 - Server env on Render: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` (test keys `rzp_test_...` first, live keys after KYC). With neither set, Premium is bought from the in-app balance.
-- Flow: `/api/premium/order` makes a Rs 50 order, Razorpay Checkout opens, `/api/premium/verify` checks the signature and turns Premium on.
+- Flow: `/api/premium/order` makes a Rs 49 order, Razorpay Checkout opens, `/api/premium/verify` checks the signature and turns Premium on.
 - Not done yet: a Razorpay webhook (if someone pays and closes the app before it confirms, Premium is not switched on until support fixes it).
 - Store rules: Google Play and Apple require their own billing for digital features bought inside the app. Premium unlock can be questioned in review. Decide before submitting.
 - Razorpay takes about 2% fee. The money-back goes to the in-app balance.
