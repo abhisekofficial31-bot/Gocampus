@@ -809,3 +809,5 @@ fieldset.field { border: 0; padding: 0; min-width: 0; }
 @keyframes premium-coin { 0%, 100% { transform: translateY(0) scale(1); opacity: 0.9; } 50% { transform: translateY(-14px) scale(1.12); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .premium-mascot, .coin { animation: none; } }
 .waking { text-align: center; font-weight: 700; margin: 24px 0 8px; }
+.alerts-prompt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; font-weight: 700; }
+.alerts-prompt small { flex-basis: 100%; color: #b83e12; font-weight: 600; }

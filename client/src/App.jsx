@@ -16,6 +16,7 @@ import Sell from './pages/Sell';
 import Groups from './pages/Groups';
 import Group from './pages/Group';
 import ExpiryWatcher from './components/ExpiryWatcher';
+import GigAlerts from './components/GigAlerts';
 import Profile from './pages/Profile';
 import { DemoGate, DemoAvailable, DemoPost, DemoPosted, DemoAccepted } from './pages/Demo';
 
@@ -73,6 +74,7 @@ export default function App() {
         </Routes>
       </main>
       <ExpiryWatcher />
+      <GigAlerts />
       {pathname !== '/login' && <footer className="footer">© 2026 GoCampus · <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link> · <Link to="/support">Support</Link></footer>}
     </div>
   );

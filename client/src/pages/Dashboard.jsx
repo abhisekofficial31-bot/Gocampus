@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import api, { errMsg } from '../api';
 import Icon from '../components/Icon';
 import TaskCard from '../components/TaskCard';
+import { AlertsPrompt } from '../components/GigAlerts';
 import PremiumSheet from '../components/PremiumSheet';
 import ReportBox from '../components/ReportBox';
 import { useToast } from '../components/Toast';
@@ -107,6 +108,7 @@ export default function Dashboard() {
         </section>
       )}
 
+      <AlertsPrompt />
       <div className="toolbar">
         <div className="search">
           <Icon name="search" size={18} />
