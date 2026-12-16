@@ -27,7 +27,7 @@ export default function DeleteAccount() {
   if (!open) return <button type="button" className="link-btn danger" onClick={() => setOpen(true)}>Delete my account</button>;
   return (
     <form className="delete-box" onSubmit={submit}>
-      <p>This permanently deletes your account, open tasks and ratings. It cannot be undone.</p>
+      <p>This permanently deletes your account, open gigs and ratings. It cannot be undone.</p>
       <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" autoComplete="current-password" required />
       {error && <p className="form-error" role="alert">{error}</p>}
       <button className="btn btn-primary btn-sm" disabled={busy}>{busy ? 'Deleting…' : 'Delete forever'}</button>

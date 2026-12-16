@@ -18,11 +18,11 @@ export function Privacy() {
   return (
     <Page title="Privacy Policy">
       <h2>What we collect</h2>
-      <p>Name, email, password (stored only as a hash), college and phone number if you give them, the tasks you post or accept, ratings, review comments, reports and blocks. For the Bazaar: what you put up, the photos you add, your hostel and room number, your orders, your balance, your UPI ID if you add one, and your groups. We also keep your IP address for a short time to stop abuse.</p>
+      <p>Name, email, password (stored only as a hash), college and phone number if you give them, the gigs you post or accept, ratings, review comments, reports and blocks. For the Bazaar: what you put up, the photos you add, your hostel and room number, your orders, your balance, your UPI ID if you add one, and your groups. We also keep your IP address for a short time to stop abuse.</p>
       <h2>Why</h2>
-      <p>To run your account, match tasks between students, show ratings and keep the service safe. We do not show ads, track you across apps or sell your data.</p>
+      <p>To run your account, match gigs between students, show ratings and keep the service safe. We do not show ads, track you across apps or sell your data.</p>
       <h2>Who can see it</h2>
-      <p>Other signed-in users see your name, college, rating and the tasks you post. Your phone number is shown only to the other person while a task or an order between you is open. Your room number is shown only to the other person on an open order. Bazaar posts and photos are visible to all signed-in users, or only to group members if you post into a group. Our hosting and database providers (Vercel and MongoDB Atlas) store the data for us.</p>
+      <p>Other signed-in users see your name, college, rating and the gigs you post. Your phone number is shown only to the other person while a gig or an order between you is open. Your room number is shown only to the other person on an open order. Bazaar posts and photos are visible to all signed-in users, or only to group members if you post into a group. Our hosting and database providers (Vercel and MongoDB Atlas) store the data for us.</p>
       <h2>Keeping and deleting</h2>
       <p>We keep your data while your account exists. You can delete your account from Profile in the app, or see <Link to="/delete-account">how to delete your account</Link>. Demo mode data is removed after 3 days.</p>
       <h2>Age</h2>
@@ -41,7 +41,7 @@ export function Terms() {
       <h2>Not allowed</h2>
       <p>There is zero tolerance for abusive, hateful, sexual, violent or illegal content or behaviour. You may not ask anyone to buy or deliver drugs, alcohol, tobacco, weapons or other restricted items, to complete academic work for someone else, or to do anything unsafe. In the Bazaar you may not sell or ask for any of these either, nor medicines, stolen or counterfeit goods, or unsafe or expired food. Only post photos you have the right to share. Money in your GoCampus balance comes from Bazaar sales paid by balance. You can ask to withdraw any amount of it to your UPI ID, and we send it by hand, usually within a day or two. A UPI payment goes directly between students; GoCampus does not hold it or check that it was made.</p>
       <h2>Reports and enforcement</h2>
-      <p>Use Report on any task or Bazaar post to flag it, and Block to stop seeing a person. We review reports within 24 hours and remove content or suspend accounts that break these terms.</p>
+      <p>Use Report on any gig or Bazaar post to flag it, and Block to stop seeing a person. We review reports within 24 hours and remove content or suspend accounts that break these terms.</p>
       <h2>No warranty</h2>
       <p>The service is provided as is. To the extent the law allows, we are not liable for loss or harm arising from arrangements between users.</p>
     </Page>
@@ -51,7 +51,7 @@ export function Terms() {
 export function Support() {
   return (
     <Page title="Support">
-      <p>Write to us about a problem with your account, a task or another user. We reply within 2 working days.</p>
+      <p>Write to us about a problem with your account, a gig or another user. We reply within 2 working days.</p>
       <p>In an emergency, call your local emergency number or campus security first.</p>
     </Page>
   );
@@ -65,7 +65,7 @@ export function DeleteInfo() {
         <li>Open Profile and tap “Delete my account”.</li>
         <li>Enter your password and confirm.</li>
       </ol>
-      <p>Your account, personal details, open tasks, ratings, Bazaar posts, photos and group memberships are deleted immediately, and open orders are cancelled. Completed tasks stay in the other person’s history with your name removed. If you cannot log in, email us from your registered address.</p>
+      <p>Your account, personal details, open gigs, ratings, Bazaar posts, photos and group memberships are deleted immediately, and open orders are cancelled. Completed gigs stay in the other person’s history with your name removed. If you cannot log in, email us from your registered address.</p>
     </Page>
   );
 }

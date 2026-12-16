@@ -15,7 +15,7 @@ router.post('/', async (req, res, next) => {
     if (comment.length > 300 || !isClean(comment)) return res.status(400).json({ message: 'Please keep the comment short and respectful' });
 
     const task = await Task.findOne({ _id: req.body.taskId, status: 'completed', postedBy: req.user._id, reviewed: false });
-    if (!task || !task.acceptedBy) return res.status(409).json({ message: 'Task not found, not completed, or already reviewed' });
+    if (!task || !task.acceptedBy) return res.status(409).json({ message: 'Gig not found, not completed, or already reviewed' });
 
     const review = await Review.create({ taskId: task._id, reviewer: req.user._id, reviewee: task.acceptedBy, rating: r, comment });
     await Task.updateOne({ _id: task._id }, { reviewed: true });

@@ -2,7 +2,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import MyTasks from './MyTasks';
 import BazaarActivity from '../components/BazaarActivity';
 
-const TABS = [['tasks', 'Tasks'], ['selling', 'Selling'], ['bought', 'Bought']];
+const TABS = [['tasks', 'Gigs'], ['selling', 'Selling'], ['bought', 'Bought']];
 
 export default function Activity() {
   const [params, setParams] = useSearchParams();

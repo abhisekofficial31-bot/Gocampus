@@ -29,7 +29,7 @@ export default function PostTask() {
     setBusy(true);
     try {
       await api.post('/tasks', form);
-      toast('Task posted. Helpers can see it now.');
+      toast('Gig posted. Helpers can see it now.');
       navigate('/my-tasks');
     } catch (err) {
       setError(errMsg(err));
@@ -39,7 +39,7 @@ export default function PostTask() {
 
   const preview = {
     ...form,
-    title: form.title || 'Your task title',
+    title: form.title || 'Your gig title',
     location: form.location || 'Pickup or drop spot',
     budget: Number(form.budget) || 0,
     status: 'pending',
@@ -50,7 +50,7 @@ export default function PostTask() {
     <div className="wrap page">
       <div className="page-head">
         <div>
-          <h1>Drop your task here ✍️</h1>
+          <h1>Drop your gig here ✍️</h1>
           <p className="sub">Say what you need and what it’s worth.</p>
         </div>
         <Mascot size={62} mood="wow" className="head-face" />

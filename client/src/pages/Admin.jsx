@@ -40,7 +40,7 @@ function AdminPage() {
         <div className="panel report-row" key={r._id}>
           <p><strong>{r.reason}</strong></p>
           <p>
-            {r.itemId ? `Bazaar: ${r.itemId.title} (${r.itemId.hostel}) ${r.itemId.description}` : r.taskId ? `Task: ${r.taskId.title} (${r.taskId.location}) ${r.taskId.description}` : 'Already removed'}
+            {r.itemId ? `Bazaar: ${r.itemId.title} (${r.itemId.hostel}) ${r.itemId.description}` : r.taskId ? `Gig: ${r.taskId.title} (${r.taskId.location}) ${r.taskId.description}` : 'Already removed'}
           </p>
           {r.itemId?.photoCount > 0 && <button type="button" className="view-image" onClick={() => setViewing(r.itemId)}>👁 view image</button>}
           <p className="muted">Reported: {r.reported?.name} ({r.reported?.email}). By: {r.reporter?.name}</p>

@@ -133,7 +133,7 @@ export default function Navbar() {
         <Sheet label="What do you want to do?" onClose={() => setAdding(false)}>
           <h2>What do you want to do?</h2>
           <button type="button" className="option blue" onClick={() => pick('/post-task')}>
-            <i aria-hidden="true">🏃</i><span><b>Get something done</b><small>post a task, pay a helper</small></span>
+            <i aria-hidden="true">🏃</i><span><b>Get something done</b><small>post a gig, pay a helper</small></span>
           </button>
           <button type="button" className="option lime" onClick={() => pick('/sell')}>
             <i aria-hidden="true">🛍️</i><span><b>Sell something</b><small>snacks, books, cycle, anything</small></span>

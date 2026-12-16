@@ -98,7 +98,7 @@ export default function MyTasks() {
 
   return (
     <div>
-      <div className="tabs" role="tablist" aria-label="My tasks">
+      <div className="tabs" role="tablist" aria-label="My gigs">
         <button role="tab" aria-selected={tab === 'posted'} onClick={() => setTab('posted')}>
           I posted <span className="tab-count">{data.posted.length}</span>
         </button>
@@ -108,7 +108,7 @@ export default function MyTasks() {
       </div>
 
       {!loading && live && (
-        <section className="mission" aria-label="Task in progress">
+        <section className="mission" aria-label="Gig in progress">
           <div className="mission-head">
             <h2>Mission: {live.title}</h2>
             <span className="price-stamp">₹{live.budget}</span>
@@ -123,14 +123,14 @@ export default function MyTasks() {
         </div>
       ) : list.length === 0 ? (
         <div className="empty">
-          <h3>{tab === 'posted' ? 'You haven’t posted a task yet' : 'You’re not helping with anything yet'}</h3>
+          <h3>{tab === 'posted' ? 'You haven’t posted a gig yet' : 'You’re not helping with anything yet'}</h3>
           <p>
             {tab === 'posted'
               ? 'Need something picked up or printed? Post it and a student nearby can take it.'
               : 'Browse open tasks, accept one and it will show up here.'}
           </p>
           <Link to={tab === 'posted' ? '/post-task' : '/dashboard'} className="btn btn-primary">
-            {tab === 'posted' ? 'Post a task' : 'Browse tasks'}
+            {tab === 'posted' ? 'Post a gig' : 'Browse gigs'}
           </Link>
         </div>
       ) : (
@@ -140,12 +140,12 @@ export default function MyTasks() {
                 <TaskCard key={t._id} task={t} steps>
                   {t.status === 'pending' && (
                     <ConfirmButton onConfirm={() => act(t._id, 'cancel', 'Task cancelled.')} confirmLabel="Tap again to cancel">
-                      Cancel task
+                      Cancel gig
                     </ConfirmButton>
                   )}
                   {t.status === 'accepted' && <Contact person={t.acceptedBy} />}
                   {t.status === 'accepted' && (
-                    <ConfirmButton onConfirm={() => act(t._id, 'release', 'Helper removed. The task is open again.')} confirmLabel="Tap again to remove">
+                    <ConfirmButton onConfirm={() => act(t._id, 'release', 'Helper removed. The gig is open again.')} confirmLabel="Tap again to remove">
                       Remove helper
                     </ConfirmButton>
                   )}

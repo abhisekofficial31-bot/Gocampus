@@ -50,7 +50,7 @@ export default function Dashboard() {
     try {
       await api.patch(`/tasks/${id}/accept`);
       setTasks((prev) => prev.filter((t) => t._id !== id));
-      toast('Task accepted. Find it under My tasks.');
+      toast('Gig accepted. Find it under Activity.');
     } catch (err) {
       toast(errMsg(err), 'error');
       load(q);
@@ -75,7 +75,7 @@ export default function Dashboard() {
           <p className="hello">heyy {user.name.split(' ')[0]} 👋</p>
           <h1>Who needs a hand?</h1>
           <p className="sub">
-            {loading ? 'Looking for tasks…' : `${tasks.length} waiting for a helper`}
+            {loading ? 'Looking for gigs…' : `${tasks.length} waiting for a helper`}
           </p>
         </div>
         <Link to="/profile" className="greet-me" aria-label={`Your profile, ₹${user.earnings || 0} earned`}>
@@ -85,7 +85,7 @@ export default function Dashboard() {
       </div>
 
       {featured && (
-        <section className="featured" aria-label="Most urgent task">
+        <section className="featured" aria-label="Most urgent gig">
           <div className="featured-copy">
             <span className="flag">🚨 urgent</span>
             <h2>{featured.title}</h2>
@@ -111,8 +111,8 @@ export default function Dashboard() {
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search by task or place"
-            aria-label="Search tasks"
+            placeholder="Search by gig or place"
+            aria-label="Search gigs"
           />
         </div>
         {FILTERS.map((f) => (
@@ -122,7 +122,7 @@ export default function Dashboard() {
         ))}
         <span className="spacer" />
         <label>
-          <span className="sr-only">Sort tasks</span>
+          <span className="sr-only">Sort gigs</span>
           <select value={sort} onChange={(e) => setSort(e.target.value)}>
             <option value="new">Newest first</option>
             <option value="pay">Highest pay</option>
@@ -136,14 +136,14 @@ export default function Dashboard() {
         </div>
       ) : visible.length === 0 ? (
         <div className="empty">
-          <h3>{tasks.length === 0 ? 'No open tasks yet' : 'Nothing matches those filters'}</h3>
+          <h3>{tasks.length === 0 ? 'No open gigs yet' : 'Nothing matches those filters'}</h3>
           <p>
             {tasks.length === 0
-              ? 'New tasks from other students show up here. Post one of your own to get things moving.'
+              ? 'New gigs from other students show up here. Post one of your own to get things moving.'
               : 'Try a different urgency or clear the search.'}
           </p>
           {tasks.length === 0 ? (
-            <Link to="/post-task" className="btn btn-primary">Post a task</Link>
+            <Link to="/post-task" className="btn btn-primary">Post a gig</Link>
           ) : (
             <button className="btn btn-secondary" onClick={() => { setQ(''); setFilter('all'); }}>Clear filters</button>
           )}

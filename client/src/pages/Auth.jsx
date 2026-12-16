@@ -80,7 +80,7 @@ export default function Auth() {
             )}
             {!isLogin && (
               <label className="field">
-                <span className="field-label">Phone <span className="count">Optional, shown only to your task partner</span></span>
+                <span className="field-label">Phone <span className="count">Optional, shown only to your gig partner</span></span>
                 <input type="tel" value={form.phone} onChange={set('phone')} autoComplete="tel" />
               </label>
             )}
@@ -123,7 +123,7 @@ export default function Auth() {
           <button type="button" className="btn btn-secondary btn-block" onClick={tryDemo} disabled={demoBusy}>
             {demoBusy ? 'Starting demo…' : '👀 Peek at the demo'}
           </button>
-          <p className="demo-sub">No sign-up. Demo jobs are kept apart from real tasks.</p>
+          <p className="demo-sub">No sign-up. Demo jobs are kept apart from real gigs.</p>
 
           <p className="terms"><Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link> · <Link to="/support">Support</Link></p>
         </div>

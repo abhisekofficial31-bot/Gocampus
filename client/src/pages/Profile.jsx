@@ -9,9 +9,9 @@ import Wallet from '../components/Wallet';
 // Trophies unlock from the real totals the server calculates.
 const TROPHIES = [
   { icon: '🚀', label: 'First save', ok: (u) => u.totalTasks >= 1 },
-  { icon: '🍕', label: '5 tasks', ok: (u) => u.totalTasks >= 5 },
+  { icon: '🍕', label: '5 gigs', ok: (u) => u.totalTasks >= 5 },
   { icon: '💸', label: '₹500 club', ok: (u) => u.earnings >= 500 },
-  { icon: '👑', label: '25 tasks', ok: (u) => u.totalTasks >= 25 },
+  { icon: '👑', label: '25 gigs', ok: (u) => u.totalTasks >= 25 },
 ];
 
 export default function Profile() {
@@ -50,8 +50,8 @@ export default function Profile() {
           </section>
 
           <section className="stats" aria-label="Your stats">
-            <div className="stat"><strong>{done}</strong><span>Tasks completed</span></div>
-            <div className="stat"><strong>{user.posted ?? 0}</strong><span>Tasks posted</span></div>
+            <div className="stat"><strong>{done}</strong><span>Gigs completed</span></div>
+            <div className="stat"><strong>{user.posted ?? 0}</strong><span>Gigs posted</span></div>
           </section>
         </div>
 

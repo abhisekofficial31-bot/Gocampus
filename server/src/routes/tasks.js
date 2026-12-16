@@ -35,9 +35,9 @@ async function hiddenFor(user) {
 router.post('/', async (req, res, next) => {
   try {
     const [title, description, location] = ['title', 'description', 'location'].map((k) => str(req.body[k]));
-    if (!isClean(title, description, location)) return res.status(400).json({ message: 'This task breaks our community rules.' });
+    if (!isClean(title, description, location)) return res.status(400).json({ message: 'This gig breaks our community rules.' });
     const open = await Task.countDocuments({ postedBy: req.user._id, status: { $in: ['pending', 'accepted'] } });
-    if (open >= 20) return res.status(429).json({ message: 'You can have 20 unfinished tasks at a time.' });
+    if (open >= 20) return res.status(429).json({ message: 'You can have 20 unfinished gigs at a time.' });
     const task = await Task.create({
       title, description, location, budget: Number(req.body.budget), urgency: req.body.urgency, postedBy: req.user._id,
     });

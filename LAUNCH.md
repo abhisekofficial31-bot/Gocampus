@@ -62,6 +62,13 @@ push notifications is the usual next step.
 - Store forms: declare **Photos** as collected data (Play Data safety and Apple privacy labels), along with
   hostel/room number under personal info. The app asks for notification, camera and photo access.
 
+## Money (read before submitting to the stores)
+- The in-app balance is real money held by GoCampus, and withdrawals are paid by hand. Fill in the **Financial features**
+  declaration in Play Console, and the payments/finance questions in App Store Connect. Holding user money can need a
+  licence in India, so before a public launch either connect a payment company (Razorpay and similar) that holds the
+  money, or limit balance to a small amount. Take legal advice.
+- A UPI payment is not checked by GoCampus; the seller confirms in their own UPI app.
+
 ## Not built yet
 - Forgot password (needs an email service)
 - Email or college ID verification, so anyone can sign up
