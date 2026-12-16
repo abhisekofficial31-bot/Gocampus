@@ -8,16 +8,21 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(!!localStorage.getItem('token'));
 
+  // The free server sleeps and takes up to a minute to wake: keep trying instead of logging the person out.
   const refresh = useCallback(async () => {
-    try {
-      const { data } = await api.get('/auth/me');
-      setUser(data.user);
-    } catch {
-      localStorage.removeItem('token');
-      setUser(null);
-    } finally {
-      setLoading(false);
+    for (let i = 0; i < 25; i++) {
+      try {
+        const { data } = await api.get('/auth/me');
+        setUser(data.user);
+        break;
+      } catch (err) {
+        const st = err.response?.status;
+        if (st && st < 500) { localStorage.removeItem('token'); setUser(null); break; }
+        await new Promise((r) => setTimeout(r, 3000));
+        if (i === 24) setUser(null);
+      }
     }
+    setLoading(false);
   }, []);
 
   useEffect(() => {

@@ -24,6 +24,7 @@ function Protected({ children }) {
   if (loading) {
     return (
       <div className="wrap page">
+        <p className="waking">Waking up the server… this can take up to a minute.</p>
         <div className="chit-grid">
           <div className="skeleton" />
           <div className="skeleton" />
