@@ -10,7 +10,8 @@ export default function PremiumSheet({ onClose, onBought }) {
   const [problem, setProblem] = useState('');
 
   const [online, setOnline] = useState(null);
-  useEffect(() => { api.get('/premium/config').then((r) => setOnline(r.data.online), () => setOnline(false)); }, []);
+  const [price, setPrice] = useState(50);
+  useEffect(() => { api.get('/premium/config').then((r) => (setOnline(r.data.online), setPrice(r.data.price)), () => setOnline(false)); }, []);
 
   const done = async () => { itemsChanged(); await onBought(); };
 
@@ -56,13 +57,13 @@ export default function PremiumSheet({ onClose, onBought }) {
           <Mascot size={110} color={CREW.yellow} mood="wow" className="premium-mascot" />
         </div>
         <h2>Unlock Gigs Premium</h2>
-        <p className="premium-price"><b>₹50</b> for 30 days</p>
+        <p className="premium-price"><b>₹{price}</b> for 30 days</p>
         <p className="premium-promise">
-          Pay ₹50 — you will earn it back with your first gigs.
-          <br />If you earn nothing in 30 days, we refund your ₹50.
+          Pay ₹{price} — you will earn it back with your first gigs.
+          <br />If you earn nothing in 30 days, we refund your ₹{price}.
         </p>
         {problem && <p className="form-error" role="alert">{problem}</p>}
-        <button className="btn btn-primary btn-block" onClick={buy} disabled={busy || online === null}>{busy ? 'Please wait…' : 'Get Premium for ₹50'}</button>
+        <button className="btn btn-primary btn-block" onClick={buy} disabled={busy || online === null}>{busy ? 'Please wait…' : 'Get Premium for ₹' + price}</button>
         <button className="btn btn-ghost btn-block" onClick={onClose}>Not now</button>
       </div>
     </Sheet>

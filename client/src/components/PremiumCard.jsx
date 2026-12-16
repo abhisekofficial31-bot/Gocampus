@@ -27,7 +27,7 @@ export default function PremiumCard() {
         <b>{p.active ? 'Gigs Premium is on' : 'Gigs Premium'}</b>
         <small>
           {p.active
-            ? `Until ${day(p.until)} · earned ₹${p.earned}${p.refundPending ? ' · ₹50 back if you earn nothing' : ''}`
+            ? `Until ${day(p.until)} · earned ₹${p.earned}${p.refundPending ? ` · ₹${p.price} back if you earn nothing` : ''}`
             : `Accept gigs for ₹${p.price} a month`}
         </small>
       </span>

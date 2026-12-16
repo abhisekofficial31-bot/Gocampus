@@ -1,7 +1,7 @@
 const User = require('../models/User');
 const Task = require('../models/Task');
 
-exports.PRICE = 50;
+exports.PRICE = Number(process.env.PREMIUM_PRICE) || 50; // rupees; set PREMIUM_PRICE=1 on the server to test
 exports.DAYS = Number(process.env.PREMIUM_DAYS) || 30; // PREMIUM_DAYS is only for tests
 
 const active = (u) => !!u && !!u.premiumUntil && new Date(u.premiumUntil) > new Date();

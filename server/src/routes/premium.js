@@ -77,7 +77,7 @@ router.post('/verify', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.get('/config', (req, res) => res.json({ online: razorpayOn() }));
+router.get('/config', (req, res) => res.json({ online: razorpayOn(), price: PRICE }));
 
 // Balance payment (used when online payment is off)
 router.post('/buy', async (req, res, next) => {
