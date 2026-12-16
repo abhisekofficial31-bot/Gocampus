@@ -1,12 +1,19 @@
 import Icon from './Icon';
 import { Mascot, moodFor } from './Crew';
+import { useNow } from '../utils/bazaar';
 import { timeAgo, initials, URGENCY, STATUS_LABEL } from '../utils';
 
 const STEP_NAMES = ['Posted', 'Accepted', 'Done'];
 const STEP_INDEX = { pending: 0, accepted: 1, completed: 2 };
 
 // A task rendered as a campus "chit": details on the left, rupee stub on the right.
+const leftText = (ms) => {
+  const m = Math.max(1, Math.ceil(ms / 60000));
+  return m >= 120 ? `${Math.floor(m / 60)} h left` : m === 60 ? '1 h left' : m > 60 ? `1 h ${m - 60} min left` : `${m} min left`;
+};
+
 export default function TaskCard({ task, steps = false, children }) {
+  const now = useNow();
   const urgency = URGENCY[task.urgency] || URGENCY.medium;
   const idx = STEP_INDEX[task.status];
 
@@ -19,6 +26,11 @@ export default function TaskCard({ task, steps = false, children }) {
               <i /> {urgency.label}
             </span>
             {task.createdAt && <time dateTime={task.createdAt}>{timeAgo(task.createdAt)}</time>}
+            {task.status === 'pending' && task.endsAt && (
+              <span className={`stays${task.expired || new Date(task.endsAt) - now < 600000 ? ' soon' : ''}`}>
+                {task.expired || new Date(task.endsAt) <= now ? 'Expired' : leftText(new Date(task.endsAt) - now)}
+              </span>
+            )}
           </div>
 
           <div className="chit-head">
@@ -62,7 +74,7 @@ export default function TaskCard({ task, steps = false, children }) {
             <small>₹</small>
             {task.budget || 0}
           </span>
-          <span className="stub-status">{STATUS_LABEL[task.status]}</span>
+          <span className="stub-status">{task.expired ? 'Expired' : STATUS_LABEL[task.status]}</span>
         </div>
       </div>
     </article>

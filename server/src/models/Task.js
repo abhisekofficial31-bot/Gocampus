@@ -10,6 +10,7 @@ const taskSchema = new mongoose.Schema(
     status: { type: String, enum: ['pending', 'accepted', 'completed', 'cancelled'], default: 'pending', index: true },
     postedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null }, // null once the poster deletes the account
     acceptedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    expiresAt: Date, // an open gig disappears from the list after this
     completedAt: Date,
     reviewed: { type: Boolean, default: false },
   },

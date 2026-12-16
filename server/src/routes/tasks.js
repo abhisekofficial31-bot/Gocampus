@@ -1,5 +1,11 @@
 const { isPremium } = require('../utils/premium');
 const router = require('express').Router();
+const HOUR = 3600000;
+const MIN_STAY = Number(process.env.MIN_STAY_MINUTES) || 5; // env is only for tests
+const MAX_STAY = 360; // minutes: "Anytime" is 6 hours, nothing stays longer
+// open gigs that are still showing. Older gigs without a date last 1 hour from when they were posted.
+const live = () => [{ expiresAt: { $gt: new Date() } }, { expiresAt: null, createdAt: { $gt: new Date(Date.now() - HOUR) } }];
+const endsAt = (t) => t.expiresAt || new Date(new Date(t.createdAt).getTime() + HOUR);
 const Task = require('../models/Task');
 const User = require('../models/User');
 const { protect } = require('../middleware/auth');
@@ -22,7 +28,8 @@ async function present(tasks, me) {
       const { phone, ...rest } = u;
       return mine && t.status === 'accepted' && String(id) !== String(me) && phone ? { ...rest, phone } : rest;
     };
-    return { ...t, postedBy: person(t.postedBy), acceptedBy: person(t.acceptedBy) };
+    const end = endsAt(t);
+    return { ...t, endsAt: end, expired: t.status === 'pending' && end <= new Date(), postedBy: person(t.postedBy), acceptedBy: person(t.acceptedBy) };
   });
 }
 
@@ -37,10 +44,16 @@ router.post('/', async (req, res, next) => {
   try {
     const [title, description, location] = ['title', 'description', 'location'].map((k) => str(req.body[k]));
     if (!isClean(title, description, location)) return res.status(400).json({ message: 'This gig breaks our community rules.' });
-    const open = await Task.countDocuments({ postedBy: req.user._id, status: { $in: ['pending', 'accepted'] } });
-    if (open >= 20) return res.status(429).json({ message: 'You can have 20 unfinished gigs at a time.' });
+    const stay = req.body.stayMinutes === undefined || req.body.stayMinutes === '' ? 60 : Number(req.body.stayMinutes);
+    if (!Number.isFinite(stay) || stay < MIN_STAY || stay > MAX_STAY) return res.status(400).json({ message: 'Pick how long the gig stays up (5 minutes to 6 hours).' });
+    const [open, running] = await Promise.all([
+      Task.countDocuments({ postedBy: req.user._id, status: 'pending', $or: live() }),
+      Task.countDocuments({ postedBy: req.user._id, status: 'accepted' }),
+    ]);
+    if (open + running >= 20) return res.status(429).json({ message: 'You can have 20 unfinished gigs at a time.' });
     const task = await Task.create({
       title, description, location, budget: Number(req.body.budget), urgency: req.body.urgency, postedBy: req.user._id,
+      expiresAt: new Date(Date.now() + stay * 60000),
     });
     res.status(201).json({ task });
   } catch (e) {
@@ -51,7 +64,7 @@ router.post('/', async (req, res, next) => {
 // Browse open tasks posted by others
 router.get('/', async (req, res, next) => {
   try {
-    const filter = { status: 'pending', postedBy: { $nin: [req.user._id, ...(await hiddenFor(req.user))] } };
+    const filter = { status: 'pending', $and: [{ $or: live() }], postedBy: { $nin: [req.user._id, ...(await hiddenFor(req.user))] } };
     const q = str(req.query.q).slice(0, 100);
     if (q) {
       const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
@@ -80,8 +93,8 @@ router.get('/mine', async (req, res, next) => {
 // each action: who may do it, and what changes. One conditional update, so only one request can win.
 const ACTIONS = {
   accept: async (req) => [
-    { status: 'pending', postedBy: { $nin: [req.user._id, ...(await hiddenFor(req.user))] } },
-    { status: 'accepted', acceptedBy: req.user._id }, 'Task is no longer available'],
+    { status: 'pending', $or: live(), postedBy: { $nin: [req.user._id, ...(await hiddenFor(req.user))] } },
+    { status: 'accepted', acceptedBy: req.user._id }, 'This gig is no longer available'],
   complete: async (req) => [
     { status: 'accepted', postedBy: req.user._id },
     { status: 'completed', completedAt: new Date() }, 'Only the poster can complete an accepted task'],
@@ -91,7 +104,7 @@ const ACTIONS = {
   // helper gives the task up, or poster removes a helper who disappeared
   release: async (req) => [
     { status: 'accepted', $or: [{ postedBy: req.user._id }, { acceptedBy: req.user._id }] },
-    { status: 'pending', acceptedBy: null }, 'This task cannot be released'],
+    { status: 'pending', acceptedBy: null, expiresAt: new Date(Date.now() + HOUR) }, 'This task cannot be released'],
 };
 
 router.patch('/:id/:action', async (req, res, next) => {

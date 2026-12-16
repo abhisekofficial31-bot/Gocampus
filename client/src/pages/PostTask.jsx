@@ -6,6 +6,7 @@ import TaskCard from '../components/TaskCard';
 import { useToast } from '../components/Toast';
 import { Mascot, moodFor } from '../components/Crew';
 
+const STAYS = [[30, '30 min'], [60, '1 hour'], [180, '3 hours'], [360, 'Anytime']]; // Anytime stays up for 6 hours at most
 const SPOTS = ['Library', 'Canteen', 'Hostel', 'Main gate', 'Department'];
 const URGENCIES = [
   { key: 'high', label: 'Urgent' },
@@ -17,7 +18,7 @@ export default function PostTask() {
   const navigate = useNavigate();
   const toast = useToast();
   const { user } = useAuth();
-  const [form, setForm] = useState({ title: '', description: '', location: '', budget: '', urgency: 'medium' });
+  const [form, setForm] = useState({ title: '', description: '', location: '', budget: '', urgency: 'medium', stayMinutes: 60 });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -107,6 +108,14 @@ export default function PostTask() {
           </fieldset>
 
           </div>
+          <fieldset className="field">
+            <legend className="field-label">Keep it up for</legend>
+            <div className="chip-row">
+              {STAYS.map(([m, label]) => (
+                <button type="button" key={m} className="chip" aria-pressed={form.stayMinutes === m} onClick={() => setForm({ ...form, stayMinutes: m })}>{label}</button>
+              ))}
+            </div>
+          </fieldset>
           {error && <p className="form-error" role="alert">{error}</p>}
           <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Sending…' : 'Send it to the crew 🚀'}</button>
         </form>
