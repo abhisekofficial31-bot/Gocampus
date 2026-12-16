@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import api from '../api';
 import { useAuth } from '../AuthContext';
 import { useToast } from './Toast';
-import { alertsOn, notify } from '../utils/alerts';
+import { alertsOn, notify, turnOnAlerts, turnOffAlerts, canAlert } from '../utils/alerts';
 
 // Watches for gigs other people post and tells this person right away
 export default function GigAlerts() {
@@ -13,7 +13,8 @@ export default function GigAlerts() {
     if (!user) { seen.current = null; return undefined; }
     let stop = false;
     const tick = async () => {
-      if (stop || !alertsOn()) return;
+      if (stop) return;
+      if (!alertsOn()) { seen.current = null; return; }
       try {
         const { data } = await api.get('/tasks');
         const ids = new Set(data.tasks.map((t) => t._id));
@@ -37,21 +38,21 @@ export default function GigAlerts() {
   return null;
 }
 
-// Button on the home page to switch alerts on
+// Always-visible switch on the home page: gig alerts on or off
 export function AlertsPrompt() {
   const [on, setOn] = useState(alertsOn());
   const [denied, setDenied] = useState(false);
   const toast = useToast();
-  if (on) return null;
+  const flip = async () => {
+    setDenied(false);
+    if (on) { turnOffAlerts(); setOn(false); toast('Alerts are off'); return; }
+    if (!canAlert) { setDenied(true); return; }
+    if (await turnOnAlerts()) { setOn(true); toast('Alerts are on'); } else setDenied(true);
+  };
   return (
     <div className="card alerts-prompt">
-      <span>🔔 Get an alert when a new gig is posted</span>
-      <button className="btn btn-primary btn-sm" onClick={async () => {
-        const { turnOnAlerts, canAlert } = await import('../utils/alerts');
-        if (!canAlert) { setDenied(true); return; }
-        const ok = await turnOnAlerts();
-        if (ok) { setOn(true); toast('Alerts are on'); } else setDenied(true);
-      }}>Turn on</button>
+      <span>🔔 New gig alerts<small className="alerts-state">{on ? 'On. You get a ping when someone posts a gig.' : 'Off'}</small></span>
+      <button type="button" role="switch" aria-checked={on} aria-label="New gig alerts" className={`switch${on ? ' on' : ''}`} onClick={flip}><i /></button>
       {denied && <small role="alert">Notifications are blocked. Allow them in your browser or phone settings, then try again.</small>}
     </div>
   );
