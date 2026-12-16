@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import api, { errMsg } from '../api';
 import Icon from '../components/Icon';
 import TaskCard from '../components/TaskCard';
+import PremiumSheet from '../components/PremiumSheet';
 import ReportBox from '../components/ReportBox';
 import { useToast } from '../components/Toast';
 import { Mascot, CREW } from '../components/Crew';
@@ -45,6 +46,8 @@ export default function Dashboard() {
     return () => clearTimeout(t);
   }, [q, load]);
 
+  const [needPremium, setNeedPremium] = useState(null);
+
   const accept = async (id) => {
     setBusyId(id);
     try {
@@ -52,8 +55,8 @@ export default function Dashboard() {
       setTasks((prev) => prev.filter((t) => t._id !== id));
       toast('Gig accepted. Find it under Activity.');
     } catch (err) {
-      toast(errMsg(err), 'error');
-      load(q);
+      if (err.response?.data?.code === 'premium') setNeedPremium(id);
+      else { toast(errMsg(err), 'error'); load(q); }
     } finally {
       setBusyId(null);
     }
@@ -159,6 +162,12 @@ export default function Dashboard() {
             </TaskCard>
           ))}
         </div>
+      )}
+      {needPremium && (
+        <PremiumSheet
+          onClose={() => setNeedPremium(null)}
+          onBought={async () => { const id = needPremium; setNeedPremium(null); toast('Premium is on.'); await accept(id); }}
+        />
       )}
     </div>
   );

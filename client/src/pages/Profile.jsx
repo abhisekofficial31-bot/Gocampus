@@ -5,6 +5,7 @@ import { useAuth } from '../AuthContext';
 import Icon from '../components/Icon';
 import { Mascot } from '../components/Crew';
 import Wallet from '../components/Wallet';
+import PremiumCard from '../components/PremiumCard';
 
 // Trophies unlock from the real totals the server calculates.
 const TROPHIES = [
@@ -56,6 +57,7 @@ export default function Profile() {
         </div>
 
         <div className="profile-col">
+          <PremiumCard />
           <Wallet />
           <h2 className="section-title">Trophies</h2>
           <ul className="trophies">

@@ -1,3 +1,4 @@
+const { isPremium } = require('../utils/premium');
 const router = require('express').Router();
 const Task = require('../models/Task');
 const User = require('../models/User');
@@ -96,6 +97,9 @@ const ACTIONS = {
 router.patch('/:id/:action', async (req, res, next) => {
   try {
     if (!Object.hasOwn(ACTIONS, req.params.action)) return res.status(404).json({ message: 'Route not found' });
+    if (req.params.action === 'accept' && !(await isPremium(req.user._id))) {
+      return res.status(402).json({ code: 'premium', message: 'Accepting gigs needs Gigs Premium' });
+    }
     const [where, change, message] = await ACTIONS[req.params.action](req);
     const task = await Task.findOneAndUpdate({ _id: req.params.id, ...where }, change, { new: true });
     if (!task) return res.status(409).json({ message });

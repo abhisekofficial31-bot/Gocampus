@@ -23,6 +23,10 @@ const signup = async (name, email, phone = '') => (await call('POST', '/auth/reg
   const c = await signup('Meera', `c${stamp}@t.edu`);
   const admin = await signup('Admin', 'admin@test.edu');
   check('signup works', a && b && c);
+  for (const [who, email] of [[b, `b${stamp}@t.edu`], [c, `c${stamp}@t.edu`]]) {
+    await call('POST', '/wallet/admin/credit', admin, { email, amount: 50 });
+    await call('POST', '/premium/buy', who);
+  }
 
   const make = async (title) => (await call('POST', '/tasks', a, { title, location: 'Library', budget: 40 })).data.task._id;
   check('unsafe post is refused', (await call('POST', '/tasks', a, { title: 'buy ganja', location: 'x', budget: 10 })).status === 400);

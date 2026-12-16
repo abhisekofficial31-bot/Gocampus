@@ -10,6 +10,10 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, trim: true, maxlength: 15, default: '' }, // shown only to the other person on an accepted task
     upiId: { type: String, trim: true, lowercase: true, maxlength: 60, default: '' }, // seller's UPI, shown only to a buyer paying by UPI
     balance: { type: Number, default: 0, min: 0 }, // whole rupees held in the app
+    premiumStart: Date, // Gigs Premium: 30 days, lets the person accept gigs
+    premiumUntil: Date,
+    premiumPaid: { type: Number, default: 0 },
+    premiumSettled: { type: Boolean, default: true }, // false while the money-back check is still waiting
     blocked: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     banned: { type: Boolean, default: false },
     acceptedTermsAt: Date,

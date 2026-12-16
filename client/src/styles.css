@@ -788,3 +788,23 @@ fieldset.field { border: 0; padding: 0; min-width: 0; }
 .payout.rejected .payout-status { background: #dfe5ee; color: #4a5568; }
 .pay-line { margin-top: 10px; font-weight: 800; font-size: 0.85rem; }
 .audience .off { opacity: 0.5; }
+
+/* Gigs Premium */
+.premium-stage { position: relative; width: 150px; height: 130px; display: grid; place-items: center; }
+.premium-mascot { animation: premium-bob 1.6s ease-in-out infinite; }
+.coin { position: absolute; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #ffc400; color: #7a4a00; font-style: normal; font-weight: 800; border: 3px solid #fff3b0; box-shadow: 0 3px 0 #d99a00; animation: premium-coin 2.4s ease-in-out infinite; }
+.coin.c1 { left: 4px; top: 40px; }
+.coin.c2 { right: 6px; top: 14px; animation-delay: 0.6s; }
+.coin.c3 { right: 18px; bottom: 8px; animation-delay: 1.2s; }
+.premium-price { font-size: 1.05rem; margin: 0; }
+.premium-price b { font-size: 2.2rem; font-weight: 800; color: var(--orange, #ff6b35); }
+.premium-promise { margin: 0 0 6px; line-height: 1.5; font-weight: 600; }
+.premium .btn-block { margin: 0; }
+.premium-card { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.premium-card.on { background: #fff6d6; }
+.premium-card-icon { font-size: 1.7rem; }
+.premium-card-text { display: flex; flex-direction: column; gap: 2px; }
+.premium-card-text small { color: var(--muted, #5b6472); }
+@keyframes premium-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-10px) rotate(4deg); } }
+@keyframes premium-coin { 0%, 100% { transform: translateY(0) scale(1); opacity: 0.9; } 50% { transform: translateY(-14px) scale(1.12); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .premium-mascot, .coin { animation: none; } }
