@@ -13,7 +13,8 @@ async function call(method, path, token, body) {
   return { status: res.status, data, raw: JSON.stringify(data) };
 }
 const stamp = Date.now();
-const signup = async (name, email, phone = '') => (await call('POST', '/auth/register', null, { name, email, phone, password: 'secret123', acceptTerms: true })).data.token;
+async function withUpi(tok) { await call('PUT', '/wallet/upi', tok, { upiId: `u${Math.random().toString(36).slice(2, 10)}@upi` }); return tok; }
+const signup = async (name, email, phone = '') => withUpi((await call('POST', '/auth/register', null, { name, email, phone, password: 'secret123', acceptTerms: true })).data.token);
 
 (async () => {
   const noTerms = await call('POST', '/auth/register', null, { name: 'x', email: `x${stamp}@t.edu`, password: 'secret123' });

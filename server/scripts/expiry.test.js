@@ -7,7 +7,7 @@ async function call(method, path, token, body) {
   return { status: res.status, data: await res.json().catch(() => ({})) };
 }
 const stamp = Date.now(), wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const reg = async (n, email) => { const r = await call('POST', '/auth/register', null, { name: n, email, password: 'secret123', acceptTerms: true }); return { t: r.data.token, email }; };
+const reg = async (n, email) => { const r = await call('POST', '/auth/register', null, { name: n, email, password: 'secret123', acceptTerms: true }); if (email !== 'admin@test.edu') await call('PUT', '/wallet/upi', r.data.token, { upiId: `u${Math.random().toString(36).slice(2, 10)}@upi` }); return { t: r.data.token, email }; };
 const gig = (t, extra = {}) => call('POST', '/tasks', t, { title: 'Chai ' + Math.random(), location: 'Canteen', budget: 20, ...extra });
 (async () => {
   const admin = (await reg('Admin', 'admin@test.edu')).t || (await call('POST', '/auth/login', null, { email: 'admin@test.edu', password: 'secret123' })).data.token;
@@ -33,6 +33,9 @@ const gig = (t, extra = {}) => call('POST', '/tasks', t, { title: 'Chai ' + Math
   check('poster still sees it, marked expired', mine && mine.expired === true);
   check('poster can cancel an expired gig', (await call('PATCH', `/tasks/${short._id}/cancel`, P.t)).status === 200);
   check('a live gig is still accepted', (await call('PATCH', `/tasks/${d._id}/accept`, H.t)).status === 200);
+  const raw = (await call('POST', '/auth/register', null, { name: 'NoUpi', email: `nu${stamp}@t.edu`, password: 'secret123', acceptTerms: true })).data.token;
+  const g2 = (await gig(P.t)).data.task;
+  check('no UPI id: cannot accept a gig', (await call('PATCH', `/tasks/${g2._id}/accept`, raw)).data.code === 'upi');
   console.log(failed ? `${failed} FAILED` : 'all passed');
   process.exit(failed ? 1 : 0);
 })();

@@ -7,7 +7,7 @@ async function call(method, path, token, body) {
   return { status: res.status, data: await res.json().catch(() => ({})) };
 }
 const stamp = Date.now(), wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const reg = async (n, email) => { const r = await call('POST', '/auth/register', null, { name: n, email, password: 'secret123', acceptTerms: true }); return { t: r.data.token, email }; };
+const reg = async (n, email) => { const r = await call('POST', '/auth/register', null, { name: n, email, password: 'secret123', acceptTerms: true }); if (email !== 'admin@test.edu') await call('PUT', '/wallet/upi', r.data.token, { upiId: `u${Math.random().toString(36).slice(2, 10)}@upi` }); return { t: r.data.token, email }; };
 (async () => {
   const admin = (await reg('Admin', 'admin@test.edu')).t || (await call('POST', '/auth/login', null, { email: 'admin@test.edu', password: 'secret123' })).data.token;
   const P = await reg('Poster', `pp${stamp}@t.edu`), W = await reg('Worker', `pw${stamp}@t.edu`), L = await reg('Lazy', `pl${stamp}@t.edu`);

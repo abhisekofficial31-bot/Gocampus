@@ -13,7 +13,8 @@ async function call(method, path, token, body) {
   return { status: res.status, data, raw: JSON.stringify(data) };
 }
 const stamp = Date.now();
-const signup = async (name, email, phone = '') => (await call('POST', '/auth/register', null, { name, email, phone, password: 'secret123', acceptTerms: true })).data.token;
+async function withUpi(tok) { await call('PUT', '/wallet/upi', tok, { upiId: `u${Math.random().toString(36).slice(2, 10)}@upi` }); return tok; }
+const signup = async (name, email, phone = '') => withUpi((await call('POST', '/auth/register', null, { name, email, phone, password: 'secret123', acceptTerms: true })).data.token);
 const PHOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2Q==';
 
 (async () => {
@@ -92,7 +93,15 @@ const PHOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2Q==';
   const book = (extra) => call('POST', '/items', b, { ...sale, title: 'Pen set', price: 30, qty: 3, photos: [], ...extra });
   const w1 = (await book()).data.item._id;
   check('sale order needs a payment choice', (await call('POST', `/items/${w1}/order`, c, { qty: 1 })).status === 400);
-  check('UPI refused when seller has no UPI id', (await call('POST', `/items/${w1}/order`, c, { qty: 1, pay: 'upi' })).status === 400);
+  {
+    const raw = (await call('POST', '/auth/register', null, { name: 'NoUpi', email: `nu${stamp}@t.edu`, password: 'secret123', acceptTerms: true })).data.token;
+    const sell = await call('POST', '/items', raw, { ...sale, title: 'Pen set', price: 30, qty: 1, photos: [] });
+    check('no UPI id: cannot sell', sell.status === 403 && sell.data.code === 'upi');
+    check('no UPI id: cannot buy', (await call('POST', `/items/${w1}/order`, raw, { qty: 1, pay: 'balance' })).data.code === 'upi');
+    check('UPI id is never shown to other people', !(await call('GET', `/items/${w1}`, raw)).raw.includes('@'));
+    await call('PUT', '/wallet/upi', raw, { upiId: 'nu@upi' });
+    check('after saving a UPI id they can buy', (await call('POST', `/items/${w1}/order`, raw, { qty: 1, pay: 'balance' })).data.code !== 'upi');
+  }
   check('balance refused when too low', (await call('POST', `/items/${w1}/order`, c, { qty: 1, pay: 'balance' })).status === 402);
   check('stock untouched after refusals', (await call('GET', `/items/${w1}`, c)).data.item.left === 3);
   check('only admin can add balance', (await call('POST', '/wallet/admin/credit', c, { email: 'x@y.z', amount: 5 })).status === 403);
@@ -109,7 +118,6 @@ const PHOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2Q==';
   const up = await call('POST', `/items/${upItem}/order`, b, { qty: 1, pay: 'upi' });
   check('UPI order gives the buyer the seller UPI id', up.status === 201 && up.data.order.payTo?.upi === 'abhi@okbank', up.raw);
   check('seller does not get a pay link', !(await call('GET', '/items/mine', a)).raw.includes('payTo'));
-  check('withdraw needs a UPI id', (await call('POST', '/wallet/withdraw', b, { amount: 10 })).status === 400);
   await call('PUT', '/wallet/upi', b, { upiId: 'ravi@upi' });
   check('cannot withdraw more than balance', (await call('POST', '/wallet/withdraw', b, { amount: 61 })).status === 402);
   check('can withdraw just 10', (await call('POST', '/wallet/withdraw', b, { amount: 10 })).status === 201 && (await wal(b)).balance === 50);

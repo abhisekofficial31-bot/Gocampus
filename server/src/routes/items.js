@@ -1,5 +1,6 @@
 // Bazaar: put something up (or ask for it), look at it, order it.
 const router = require('express').Router();
+const requireUpi = require('../middleware/requireUpi');
 const Item = require('../models/Item');
 const ItemPhoto = require('../models/ItemPhoto');
 const Order = require('../models/Order');
@@ -88,7 +89,7 @@ router.get('/mine', async (req, res, next) => {
   }
 });
 
-router.post('/', async (req, res, next) => {
+router.post('/', requireUpi, async (req, res, next) => {
   try {
     const me = req.user._id;
     const [title, description, hostel, room, timing] = ['title', 'description', 'hostel', 'room', 'timing'].map((k) => str(req.body[k]));
@@ -190,7 +191,7 @@ router.delete('/:id', async (req, res, next) => {
 });
 
 // "I'll buy it" on a sale, or "I have it" on a wanted post
-router.post('/:id/order', async (req, res, next) => {
+router.post('/:id/order', requireUpi, async (req, res, next) => {
   try {
     const me = req.user._id;
     const qty = (req.body.qty === undefined ? 1 : Number(req.body.qty));

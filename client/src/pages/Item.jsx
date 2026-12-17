@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api, { errMsg } from '../api';
+import UpiSheet, { needsUpi } from '../components/UpiSheet';
 import { useToast } from '../components/Toast';
 import { Mascot } from '../components/Crew';
 import PhotoViewer from '../components/PhotoViewer';
@@ -11,6 +12,7 @@ import { categoryOf, itemsChanged, useItemsChanged, useLive, useNow } from '../u
 
 export default function Item() {
   const { id } = useParams();
+  const [askUpi, setAskUpi] = useState(false);
   const toast = useToast();
   const navigate = useNavigate();
   const [item, setItem] = useState(null);
@@ -62,9 +64,9 @@ export default function Item() {
       itemsChanged();
       navigate('/my-tasks?tab=' + (wanted ? 'selling' : 'bought'), { state: { fresh: res.data.order._id } });
     } catch (err) {
-      toast(errMsg(err), 'error');
+      if (needsUpi(err)) setAskUpi(true);
+      else { toast(errMsg(err), 'error'); load(); }
       setBusy(false);
-      load();
     }
   };
   const cancel = async () => {
@@ -151,6 +153,7 @@ export default function Item() {
         </>
       )}
       {viewing && <PhotoViewer item={item} onClose={() => setViewing(false)} />}
+      {askUpi && <UpiSheet onClose={() => setAskUpi(false)} onSaved={async () => { setAskUpi(false); toast('UPI ID saved.'); await order(); }} />}
     </div>
   );
 }

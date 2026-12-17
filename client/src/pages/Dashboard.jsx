@@ -5,6 +5,7 @@ import api, { errMsg } from '../api';
 import Icon from '../components/Icon';
 import TaskCard from '../components/TaskCard';
 import { AlertsPrompt } from '../components/GigAlerts';
+import UpiSheet, { needsUpi } from '../components/UpiSheet';
 import PremiumSheet from '../components/PremiumSheet';
 import ReportBox from '../components/ReportBox';
 import { useToast } from '../components/Toast';
@@ -48,6 +49,7 @@ export default function Dashboard() {
   }, [q, load]);
 
   const [needPremium, setNeedPremium] = useState(null);
+  const [needUpi, setNeedUpi] = useState(null);
 
   const accept = async (id) => {
     setBusyId(id);
@@ -56,7 +58,8 @@ export default function Dashboard() {
       setTasks((prev) => prev.filter((t) => t._id !== id));
       toast('Gig accepted. Find it under Activity.');
     } catch (err) {
-      if (err.response?.data?.code === 'premium') setNeedPremium(id);
+      if (needsUpi(err)) setNeedUpi(id);
+      else if (err.response?.data?.code === 'premium') setNeedPremium(id);
       else { toast(errMsg(err), 'error'); load(q); }
     } finally {
       setBusyId(null);
@@ -165,6 +168,7 @@ export default function Dashboard() {
           ))}
         </div>
       )}
+      {needUpi && <UpiSheet onClose={() => setNeedUpi(null)} onSaved={async () => { const id = needUpi; setNeedUpi(null); toast('UPI ID saved.'); await accept(id); }} />}
       {needPremium && (
         <PremiumSheet
           onClose={() => setNeedPremium(null)}

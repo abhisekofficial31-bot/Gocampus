@@ -110,6 +110,10 @@ const ACTIONS = {
 router.patch('/:id/:action', async (req, res, next) => {
   try {
     if (!Object.hasOwn(ACTIONS, req.params.action)) return res.status(404).json({ message: 'Route not found' });
+    if (req.params.action === 'accept') {
+      const me = await User.findById(req.user._id).select('upiId').lean();
+      if (!me?.upiId) return res.status(403).json({ code: 'upi', message: 'Add your UPI ID in your profile first' });
+    }
     if (req.params.action === 'accept' && !(await isPremium(req.user._id))) {
       return res.status(402).json({ code: 'premium', message: 'Accepting gigs needs Gigs Premium' });
     }

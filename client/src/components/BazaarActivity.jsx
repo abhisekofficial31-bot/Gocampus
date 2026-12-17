@@ -39,7 +39,6 @@ function Order({ order, act, reload }) {
       {open && order.payTo && (
         <a className="btn btn-primary btn-sm btn-block" href={upiLink(order.payTo, order.total, order.title)}>Pay ₹{order.total} with UPI 📲</a>
       )}
-      {open && order.payTo && <p className="muted small">UPI ID: {order.payTo.upi}. If your UPI app does not open, pay to this ID.</p>}
       {open && (
         <>
           <div className="pickup">

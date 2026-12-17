@@ -9,7 +9,7 @@ async function call(method, path, token, body, raw) {
   return { status: res.status, data, raw: JSON.stringify(data) };
 }
 const stamp = Date.now();
-const reg = (name, email, extra = {}) => call('POST', '/auth/register', null, { name, email, password: 'secret123', acceptTerms: true, ...extra });
+const reg = async (name, email, extra = {}) => { const r = await call('POST', '/auth/register', null, { name, email, password: 'secret123', acceptTerms: true, ...extra }); if (r.data?.token && email !== 'admin@test.edu' && !extra.noUpi) await call('PUT', '/wallet/upi', r.data.token, { upiId: `u${Math.random().toString(36).slice(2, 10)}@upi` }); return r; };
 const user = async (n, phone = '') => { const r = await reg(n, `at${n}${stamp}@t.edu`, { phone }); return { t: r.data.token, id: r.data.user?._id, email: `at${n}${stamp}@t.edu` }; };
 const sale = { title: 'Chips', description: 'x', price: 20, qty: 5, category: 'snacks', hostel: 'H7', room: '214', minutes: 60, photos: [] };
 const BAD_ID = 'not-an-id';

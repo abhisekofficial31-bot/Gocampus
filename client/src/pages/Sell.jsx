@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import api, { errMsg } from '../api';
+import UpiSheet, { needsUpi } from '../components/UpiSheet';
 import { useToast } from '../components/Toast';
 import { useAuth } from '../AuthContext';
 import { Mascot } from '../components/Crew';
@@ -47,8 +48,9 @@ export default function Sell() {
     }
   };
 
+  const [askUpi, setAskUpi] = useState(false);
   const submit = async (e) => {
-    e.preventDefault();
+    e?.preventDefault();
     setError('');
     setBusy(true);
     try {
@@ -59,7 +61,8 @@ export default function Sell() {
       toast(wanted ? 'Your request is up.' : 'Your item is up.');
       navigate(form.group ? `/groups/${form.group}` : '/my-tasks?tab=selling');
     } catch (err) {
-      setError(errMsg(err));
+      if (needsUpi(err)) setAskUpi(true);
+      else setError(errMsg(err));
       setBusy(false);
     }
   };
@@ -157,6 +160,7 @@ export default function Sell() {
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Putting it up…' : 'Put it up 🚀'}</button>
       </form>
+      {askUpi && <UpiSheet onClose={() => setAskUpi(false)} onSaved={async () => { setAskUpi(false); toast('UPI ID saved.'); await submit(); }} />}
     </div>
   );
 }
