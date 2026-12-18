@@ -7,6 +7,7 @@ import TaskCard from '../components/TaskCard';
 import ConfirmButton from '../components/ConfirmButton';
 import ReportBox from '../components/ReportBox';
 import { useToast } from '../components/Toast';
+import PaySheet from '../components/PaySheet';
 import RateModal from '../components/RateModal';
 import { JourneyMap } from '../components/Crew';
 
@@ -59,6 +60,7 @@ function ReviewForm({ taskId, onDone }) {
 }
 
 export default function MyTasks() {
+  const [paying, setPaying] = useState(null);
   const toast = useToast();
   const [data, setData] = useState({ posted: [], accepted: [] });
   const [tab, setTab] = useState('posted');
@@ -155,6 +157,9 @@ export default function MyTasks() {
                       Got it! Mark as done ✅
                     </button>
                   )}
+                  {t.status === 'completed' && t.payTo && (
+                    <button className="btn btn-secondary btn-sm" onClick={() => setPaying(t)}>Pay ₹{t.budget} with UPI 💸</button>
+                  )}
                   {t.status === 'completed' && !t.reviewed && <ReviewForm taskId={t._id} onDone={load} />}
                   {t.status === 'completed' && t.reviewed && <span className="chit-note">Review submitted</span>}
                 </TaskCard>
@@ -175,6 +180,7 @@ export default function MyTasks() {
         </div>
       )}
       {rating && <RateModal task={rating} onClose={closeRating} />}
+      {paying && <PaySheet gig={paying} onClose={() => setPaying(null)} />}
     </div>
   );
 }

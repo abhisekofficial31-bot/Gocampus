@@ -17,7 +17,7 @@ router.use(protect);
 // Add names and ratings. Phone numbers are included only for the two people on an accepted task.
 async function present(tasks, me) {
   const ids = [...new Set(tasks.flatMap((t) => [t.postedBy, t.acceptedBy]).filter(Boolean).map(String))];
-  const [found, rating] = await Promise.all([usersById(User, ids, 'name college phone'), ratingsFor(ids)]);
+  const [found, rating] = await Promise.all([usersById(User, ids, 'name college phone upiId'), ratingsFor(ids)]);
   const people = new Map([...found].map(([id, u]) => [id, { ...u, rating: rating(id) }]));
   return tasks.map((task) => {
     const t = task.toObject ? task.toObject() : task;
@@ -25,11 +25,14 @@ async function present(tasks, me) {
     const person = (id) => {
       const u = id && people.get(String(id));
       if (!u) return null;
-      const { phone, ...rest } = u;
+      const { phone, upiId, ...rest } = u; // a UPI ID is never sent as part of a person
       return mine && t.status === 'accepted' && String(id) !== String(me) && phone ? { ...rest, phone } : rest;
     };
+    // only the poster of a finished gig gets what the pay button needs
+    const helper = t.acceptedBy && people.get(String(t.acceptedBy));
+    const payTo = t.status === 'completed' && String(t.postedBy) === String(me) && helper?.upiId ? { upi: helper.upiId, name: helper.name } : undefined;
     const end = endsAt(t);
-    return { ...t, endsAt: end, expired: t.status === 'pending' && end <= new Date(), postedBy: person(t.postedBy), acceptedBy: person(t.acceptedBy) };
+    return { ...t, payTo, endsAt: end, expired: t.status === 'pending' && end <= new Date(), postedBy: person(t.postedBy), acceptedBy: person(t.acceptedBy) };
   });
 }
 

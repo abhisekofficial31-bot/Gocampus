@@ -33,6 +33,15 @@ const gig = (t, extra = {}) => call('POST', '/tasks', t, { title: 'Chai ' + Math
   check('poster still sees it, marked expired', mine && mine.expired === true);
   check('poster can cancel an expired gig', (await call('PATCH', `/tasks/${short._id}/cancel`, P.t)).status === 200);
   check('a live gig is still accepted', (await call('PATCH', `/tasks/${d._id}/accept`, H.t)).status === 200);
+  // pay button: only the poster of a finished gig gets the helper's UPI ID
+  const hUpi = (await call('GET', '/wallet', H.t)).data.upiId;
+  const postedBefore = JSON.stringify((await call('GET', '/tasks/mine', P.t)).data);
+  check('no pay details before the gig is done', !postedBefore.includes(hUpi));
+  check('poster completes', (await call('PATCH', `/tasks/${d._id}/complete`, P.t)).status === 200);
+  const mine2 = (await call('GET', '/tasks/mine', P.t)).data.posted.find((t) => t._id === d._id);
+  check('poster gets pay details after completion', mine2.payTo?.upi === hUpi && mine2.payTo?.name === 'Helper', JSON.stringify(mine2.payTo));
+  check('helper never gets the pay details', !JSON.stringify((await call('GET', '/tasks/mine', H.t)).data).includes(hUpi));
+  check('person objects never carry a UPI ID', !JSON.stringify(mine2.acceptedBy).includes('upi'));
   const raw = (await call('POST', '/auth/register', null, { name: 'NoUpi', email: `nu${stamp}@t.edu`, password: 'secret123', acceptTerms: true })).data.token;
   const g2 = (await gig(P.t)).data.task;
   check('no UPI id: cannot accept a gig', (await call('PATCH', `/tasks/${g2._id}/accept`, raw)).data.code === 'upi');
