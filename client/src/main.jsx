@@ -13,12 +13,18 @@ import '@fontsource/unbounded/900.css';
 import './fonts/emoji.css';
 import './styles.css';
 import { Capacitor } from '@capacitor/core';
+import api from './api';
 import { App as NativeApp } from '@capacitor/app';
 
 // Android back button: go back inside the app, leave it from the first screen
 if (Capacitor.isNativePlatform()) {
   NativeApp.addListener('backButton', ({ canGoBack }) => (canGoBack ? window.history.back() : NativeApp.exitApp()));
 }
+
+// Wake the server as soon as the app opens and keep it awake while it is open
+const warm = () => api.get('/health', { timeout: 60000 }).catch(() => {});
+warm();
+setInterval(warm, 4 * 60 * 1000);
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
