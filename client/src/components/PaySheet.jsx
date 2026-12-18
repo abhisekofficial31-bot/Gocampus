@@ -13,20 +13,23 @@ export const APPS = (p, amount, note) => [
 ];
 
 export default function PaySheet({ gig, onClose }) {
+  const name = gig.acceptedBy?.name || 'Your helper';
+  const initials = name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+  const href = APPS(gig.payTo, gig.budget, `GoCampus ${gig.title}`)[0][1];
   return (
     <Sheet label="Pay your helper" onClose={onClose}>
-      <div className="sheet-center">
-        <Mascot size={92} color={CREW.yellow} mood="happy" />
-        <h2>Pay {gig.acceptedBy?.name || 'your helper'}</h2>
-        <p className="premium-price"><b>₹{gig.budget}</b> for {gig.title}</p>
-        <p>Pick your payment app. The amount and the UPI ID are filled in for you.</p>
-        <div className="pay-apps">
-          {APPS(gig.payTo, gig.budget, `GoCampus ${gig.title}`).map(([name, href]) => (
-            <a key={name} className="btn btn-primary btn-block" href={href}>{name}</a>
-          ))}
+      <div className="pay-card">
+        <div className="pay-to">
+          <span className="pay-av">{initials}</span>
+          <div><small>Paying</small><b>{name}</b></div>
         </div>
-        <button className="btn btn-ghost btn-block" onClick={onClose}>Close</button>
+        <div className="pay-amt"><span>₹</span>{gig.budget}</div>
+        <div className="pay-row"><span>For</span><b>{gig.title}</b></div>
+        <div className="pay-row"><span>Method</span><b>UPI</b></div>
       </div>
+      <a className="btn btn-primary btn-block pay-go" href={href}>Pay ₹{gig.budget}</a>
+      <p className="pay-note">🔒 Opens your phone's UPI app with the amount and receiver already filled in.</p>
+      <button className="btn btn-ghost btn-block" onClick={onClose}>Not now</button>
     </Sheet>
   );
 }

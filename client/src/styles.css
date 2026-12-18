@@ -819,4 +819,15 @@ fieldset.field { border: 0; padding: 0; min-width: 0; }
 .switch:focus-visible { outline: 3px solid #1f5cff; outline-offset: 2px; }
 .stays { font-size: .78rem; font-weight: 800; color: #0b7a45; background: #d6f5e6; border-radius: 99px; padding: 2px 9px; margin-left: auto; }
 .stays.soon { color: #b83e12; background: #ffe6dc; }
-.pay-apps { display: grid; gap: 8px; width: 100%; }
+.pay-card { margin: 4px 0 16px; padding: 18px; border-radius: 22px; background: linear-gradient(160deg, #1f5bff, #0b2fa8); color: #fff; }
+.pay-to { display: flex; align-items: center; gap: 12px; }
+.pay-to small { display: block; opacity: 0.75; font-size: 12px; }
+.pay-to b { font-size: 17px; }
+.pay-av { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #ffffff26; font-weight: 800; }
+.pay-amt { margin: 18px 0 14px; font-size: 52px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+.pay-amt span { font-size: 28px; margin-right: 4px; opacity: 0.8; }
+.pay-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #ffffff2e; font-size: 14px; }
+.pay-row span { opacity: 0.75; }
+.pay-row b { text-align: right; }
+.pay-go { margin-bottom: 8px; background: var(--orange, #ff6a2b); box-shadow: 0 5px 0 #c24a14; font-size: 18px; }
+.pay-note { margin: 6px 0 10px; text-align: center; font-size: 13px; opacity: 0.7; }
