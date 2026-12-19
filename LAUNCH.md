@@ -86,7 +86,7 @@ push notifications is the usual next step.
 - Students open **Helpers near you** (`/nearby`): counts within 500 m / 1 km / 3 km / 5 km and a nearest-first list. No exact positions, phones or emails are returned.
 - Helpers with Premium and a UPI ID get a **Go online / Go offline** switch. While online the app sends the position every 25 s; no heartbeat for 60 s means offline (`PEER_HEARTBEAT_SECONDS`). Position is cleared when they go offline.
 - Admin: **Moderation → Nearby peers dashboard** (`/admin/peers`): live statistics, filters, suspend / reactivate, flag GPS, history, exact position (needs a written reason) and an audit log.
-- Live numbers come from polling every 6–8 s, not WebSockets. Location is collected only while the app is open (no background tracking). Stores need the location permission strings already added to `AndroidManifest.xml` and `Info.plist`, and the privacy policy mentions location.
+- Live numbers come from polling every 6–8 s, not WebSockets. Location updates only while the app is open (no background tracking); a partner stays online at their last known spot until they switch off. Stores need the location permission strings already added to `AndroidManifest.xml` and `Info.plist`, and the privacy policy mentions location.
 
 ## Chat and Send QR (shop payments)
 - Poster and helper of an accepted gig get a private chat (`/chat/:gigId`). The helper's **Send QR** scans the shop's UPI QR (camera or photo, decoded on the phone with jsQR). The server reads the QR text again, validates the UPI ID, currency and amount, and creates a payment card; the customer gets a **Pay** button that opens their UPI app with receiver, amount and name filled in (`upi://pay?...`).

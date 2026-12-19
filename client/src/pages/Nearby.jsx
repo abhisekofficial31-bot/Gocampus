@@ -49,7 +49,7 @@ function Availability() {
       </div>
       <p className="muted np-small">
         {me.status === 'BUSY' ? 'You are on a delivery. You will be available again when it ends.'
-          : 'While you are online, your location is used only to show students roughly how far you are. It stops when you go offline.'}
+          : 'While you are online, your location is used only to show students roughly how far you are. Your switch stays on until you turn it off, even if you close the app (your last spot is used then).'}
       </p>
     </section>
   );

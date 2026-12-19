@@ -105,8 +105,7 @@ router.post('/location', async (req, res, next) => {
 // ---------- students: only counts and approximate distances ----------
 async function around(me, lat, lng) {
   await P.sweep();
-  const since = new Date(Date.now() - P.HEARTBEAT_MS), locSince = new Date(Date.now() - P.LOCATION_MAX_AGE_MS);
-  const rows = await PeerAvailability.find({ status: 'AVAILABLE', user: { $ne: me._id }, lastSeen: { $gt: since }, locAt: { $gt: locSince } }).select('user loc').lean();
+  const rows = await PeerAvailability.find({ status: 'AVAILABLE', user: { $ne: me._id }, loc: { $ne: null } }).select('user loc').lean();
   const found = [];
   for (const r of rows) {
     if (r.loc?.coordinates?.length !== 2) continue;

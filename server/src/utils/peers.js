@@ -21,8 +21,6 @@ exports.maxSpeed = MAX_SPEED;
 
 exports.note = (user, status, reason = '') => AvailabilityHistory.create({ user, status, reason });
 
-const fresh = (d, now = Date.now()) => !!d.lastSeen && now - new Date(d.lastSeen) < exports.HEARTBEAT_MS;
-
 // Work out the status from the facts and save it, with a history row, only when it changed.
 exports.refresh = async (userId) => {
   const d = await PeerAvailability.findOne({ user: userId });
@@ -31,7 +29,7 @@ exports.refresh = async (userId) => {
   let next;
   if (d.suspended) next = 'SUSPENDED';
   else if (busy > 0) next = 'BUSY';
-  else if (d.online && fresh(d)) next = 'AVAILABLE';
+  else if (d.online) next = 'AVAILABLE'; // stays online until the partner switches off, even with the app closed
   else next = 'OFFLINE';
   if (next === d.status) return d;
   const set = { status: next };
@@ -42,11 +40,8 @@ exports.refresh = async (userId) => {
   return out;
 };
 
-// Partners who stopped sending heartbeats (phone lost internet, app closed) go offline.
-exports.sweep = async () => {
-  const stale = await PeerAvailability.find({ status: 'AVAILABLE', lastSeen: { $lt: new Date(Date.now() - exports.HEARTBEAT_MS) } }).select('user').lean();
-  for (const s of stale) await exports.refresh(s.user);
-};
+// Online stays online until the partner switches off (their last known spot is used while the app is closed), so nothing to sweep.
+exports.sweep = async () => {};
 
 // Make sure a helper has a row (the first time they accept a gig or go online)
 exports.ensure = async (userId) => (await PeerAvailability.findOne({ user: userId })) || PeerAvailability.create({ user: userId });

@@ -64,11 +64,13 @@ const at = (dLat, dLng = 0) => ({ lat: C.lat + dLat, lng: C.lng + dLng, accuracy
   check('B goes offline', (await call('POST', '/peers/availability', B.t, { online: false })).data.status === 'OFFLINE');
   check('B is gone from results', (await nearby()).peers.every((p) => p.name !== 'Mid'));
   check('B cannot send heartbeats when offline', (await call('POST', '/peers/location', B.t, at(0.018))).status === 409);
-  await wait(3600); // A stops sending heartbeats for longer than the timeout
-  check('no heartbeat: A drops out of the counts', (await nearby()).total === 0);
-  check('and is OFFLINE with the switch still on', (await call('GET', '/peers/me', A.t)).data.status === 'OFFLINE');
-  check('heartbeat after reconnect brings A back', (await call('POST', '/peers/location', A.t, at(0.0009))).data.status === 'AVAILABLE' && (await nearby()).total === 1);
+  await wait(3600); // A closes the app: no more heartbeats for a long time
+  check('app closed: A stays online and counted', (await nearby()).total === 1);
+  check('and is still AVAILABLE', (await call('GET', '/peers/me', A.t)).data.status === 'AVAILABLE');
+  check('A switches off: gone from counts', (await call('POST', '/peers/availability', A.t, { online: false })).data.status === 'OFFLINE' && (await nearby()).total === 0);
+  check('A switches on again: back', (await call('POST', '/peers/availability', A.t, { online: true, ...at(0.0009) })).data.status === 'AVAILABLE' && (await nearby()).total === 1);
 
+  await call('POST', '/peers/availability', F.t, { online: false }); // Far leaves (nobody times out any more)
   console.log('-- 10 admin suspends / 11 admin stats / 12 student blocked from admin');
   const st = (await call('GET', '/peers/admin/stats', admin)).data;
   check('stats: counts add up', st.partners >= 3 && st.online === 1 && st.partners === st.online + st.busy + st.suspended + st.offline, JSON.stringify(st));
