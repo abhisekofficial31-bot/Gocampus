@@ -931,3 +931,5 @@ fieldset.field { border: 0; padding: 0; min-width: 0; }
 .pm-copy { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .pm-copy span { display: grid; min-width: 0; } .pm-copy b { word-break: break-all; }
 
 .qr-tabs { margin: 0 0 12px; flex-wrap: wrap; } .qr-sheet > input { width: 100%; margin-top: 8px; }
+
+.qr-thumb { width: 100%; max-height: 180px; object-fit: contain; border-radius: 14px; background: #fff; margin-bottom: 8px; }

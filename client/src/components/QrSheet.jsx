@@ -4,6 +4,7 @@ import api, { errMsg } from '../api';
 import Sheet from './Sheet';
 import { useToast } from './Toast';
 import { parseUpi, rupees } from '../utils/upi';
+import { shrinkPhoto } from '../utils/bazaar';
 
 // Send QR: scan the shop's UPI QR with the camera (or pick a photo), check the amount, send it into the chat.
 export default function QrSheet({ taskId, onClose, onSent }) {
@@ -18,6 +19,7 @@ export default function QrSheet({ taskId, onClose, onSent }) {
   const [mode, setMode] = useState('qr'); // qr | upi | mobile
   const [id, setId] = useState('');
   const [shop, setShop] = useState('');
+  const [photo, setPhoto] = useState(''); // the picture of the shop's QR the helper took
 
   const stop = () => { stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; setCamera(false); };
   useEffect(() => stop, []);
@@ -33,6 +35,15 @@ export default function QrSheet({ taskId, onClose, onSent }) {
     return jsQR(x.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' })?.data || null;
   };
 
+  // a small JPEG of the camera picture, to show the customer
+  const snap = (v) => {
+    const scale = Math.min(1, 900 / Math.max(v.videoWidth, v.videoHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * scale); c.height = Math.round(v.videoHeight * scale);
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    const d = c.toDataURL('image/jpeg', 0.75);
+    return d.length <= 550000 ? d : c.toDataURL('image/jpeg', 0.5);
+  };
+
   const openCamera = async () => {
     setErr('');
     try {
@@ -44,7 +55,7 @@ export default function QrSheet({ taskId, onClose, onSent }) {
         if (!stream.current) return;
         if (v.videoWidth) {
           const text = decode(v, v.videoWidth, v.videoHeight);
-          if (text && found(text)) { stop(); return; }
+          if (text && found(text)) { setPhoto(snap(v)); stop(); return; }
         }
         requestAnimationFrame(tick);
       };
@@ -56,6 +67,7 @@ export default function QrSheet({ taskId, onClose, onSent }) {
     const f = e.target.files?.[0]; e.target.value = '';
     if (!f) return;
     const img = new Image();
+    shrinkPhoto(f).then(setPhoto).catch(() => setPhoto(''));
     img.onload = () => {
       const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
       const text = decode(img, Math.round(img.width * scale), Math.round(img.height * scale));
@@ -74,7 +86,7 @@ export default function QrSheet({ taskId, onClose, onSent }) {
   const send = async () => {
     setBusy(true);
     try {
-      const body = mode === 'qr' ? { qr: q.raw, ...(needsAmount ? { amount } : {}) }
+      const body = mode === 'qr' ? { qr: q.raw, ...(photo ? { photo } : {}), ...(needsAmount ? { amount } : {}) }
         : mode === 'upi' ? { method: 'upi', upiId: id.trim(), name: shop, amount }
           : { method: 'mobile', mobile: id.replace(/\D/g, '').slice(-10), name: shop, amount };
       await api.post(`/chat/${taskId}/payment-requests`, body);
@@ -118,6 +130,7 @@ export default function QrSheet({ taskId, onClose, onSent }) {
           <>
             <h2>Check and send</h2>
             <div className="qr-card">
+              {photo && <img className="qr-thumb" src={photo} alt="The QR you scanned" />}
               <small>Shop</small><b>{q.name}</b>
               <small>{needsAmount ? 'Amount you paid' : 'Amount in the QR'}</small>
               {needsAmount
@@ -126,7 +139,7 @@ export default function QrSheet({ taskId, onClose, onSent }) {
             </div>
             {err && <p role="alert" className="qr-err">{err}</p>}
             <button className="btn btn-primary btn-block" disabled={!valid || busy} onClick={send}>{busy ? 'Sending…' : `Send ${valid ? rupees(Number(needsAmount ? amount : q.amount)) : ''} request`}</button>
-            <button className="btn btn-ghost btn-block" onClick={() => { setQ(null); setErr(''); }}>Scan a different QR</button>
+            <button className="btn btn-ghost btn-block" onClick={() => { setQ(null); setErr(''); setPhoto(''); }}>Scan a different QR</button>
           </>
         )}
       </div>

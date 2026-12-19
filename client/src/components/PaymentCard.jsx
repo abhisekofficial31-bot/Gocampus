@@ -2,6 +2,7 @@ import { useState } from 'react';
 import api, { errMsg } from '../api';
 import { useToast } from './Toast';
 import { rupees } from '../utils/upi';
+import QrViewer from './QrViewer';
 
 // iPhone has no UPI app chooser, and WhatsApp answers a plain upi:// link. So on iPhone we show one button per payment app.
 const IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
@@ -23,6 +24,7 @@ export default function PaymentCard({ p, role, onChange }) {
   const [report, setReport] = useState(false);
   const [utr, setUtr] = useState('');
   const [manual, setManual] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const open = p.status === 'CREATED' || p.status === 'PENDING';
   const call = async (path, body) => {
     setBusy(true);
@@ -87,6 +89,8 @@ export default function PaymentCard({ p, role, onChange }) {
       {p.status === 'PAID' && <p className="pm-note ok">Confirmed by your helper{p.verifiedAt ? ` · ${when(p.verifiedAt)}` : ''}. This is not a bank statement.</p>}
       {p.status === 'FAILED' && <p className="pm-note">The shop did not get the money. Your helper can send a new request.</p>}
       {p.status === 'EXPIRED' && <p className="pm-note">This request ran out of time. Ask for a new one.</p>}
+      {p.hasPhoto && <button className="pm-link" onClick={() => setShowQr(true)}>Open QR</button>}
+      {showQr && <QrViewer id={p.id} merchant={p.merchant} onClose={() => setShowQr(false)} />}
       <div className="pm-foot"><span>Ref {p.reference}</span><span>{when(p.createdAt)}</span></div>
     </div>
   );

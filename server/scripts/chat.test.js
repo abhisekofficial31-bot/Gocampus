@@ -55,6 +55,16 @@ const QR = (o) => `upi://pay?${new URLSearchParams({ pa: 'abcstore@okaxis', pn: 
   check('a signed shop QR keeps its signature and own note, and gets only the amount added', ['sign=MEYCIQDabc123%3D%3D', 'mode=02', 'orgid=000000', 'mc=5411', 'tn=Bill%2077', 'am=80.00'].every((x) => sgl.payLink.includes(x)) && !sgl.payLink.includes('GoCampus'), sgl.payLink);
   check('the customer also gets the UPI id and amount to pay by hand', sgl.manual.upi === 'bigshop@icici' && sgl.manual.amount === '80.00');
   await call('POST', `/chat/payment-requests/${sg.data.payment.id}/cancel`, C.t);
+  console.log('-- QR photo');
+  const JPG = 'data:image/jpeg;base64,/9j/' + 'A'.repeat(400);
+  const ph = await send({ qr: QR({ pa: 'photoshop@ybl', pn: 'Photo Shop' }), amount: 11, photo: JPG });
+  check('QR photo is stored and the card says so', ph.status === 201 && ph.data.payment.hasPhoto === true);
+  check('customer can open it', (await call('GET', `/chat/payment-requests/${ph.data.payment.id}/photo`, C.t)).data.photo === JPG);
+  check('helper can open it', (await call('GET', `/chat/payment-requests/${ph.data.payment.id}/photo`, H.t)).status === 200);
+  check('an outsider cannot', (await call('GET', `/chat/payment-requests/${ph.data.payment.id}/photo`, O.t)).status === 403);
+  check('a card without a photo has none', (await call('GET', `/chat/payment-requests/${id}/photo`, C.t)).status === 404 && a.data.payment.hasPhoto === false);
+  check('a non-JPEG or huge photo is refused', (await send({ qr: QR({ pa: 'p2@ybl' }), amount: 11, photo: 'data:text/html;base64,PHNjcmlwdD4=' })).data.code === 'photo' && (await send({ qr: QR({ pa: 'p3@ybl' }), amount: 11, photo: 'data:image/jpeg;base64,/9j/' + 'A'.repeat(700000) })).status === 422);
+  await call('POST', `/chat/payment-requests/${ph.data.payment.id}/cancel`, C.t);
   console.log('-- typed UPI id and mobile number');
   const u1 = await send({ method: 'upi', upiId: 'chaiwala@paytm', name: 'Chai Wala', amount: 25 });
   check('typed UPI id makes a card with Pay links', u1.status === 201 && u1.data.payment.method === 'upi');

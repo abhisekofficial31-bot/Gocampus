@@ -18,6 +18,7 @@ const origins = [
 ];
 app.use(cors({ origin: origins }));
 app.use('/api/items', express.json({ limit: '2mb' })); // room for three small photos
+app.use('/api/chat', express.json({ limit: '800kb' })); // room for one small QR photo
 app.use(express.json({ limit: '50kb' }));
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));

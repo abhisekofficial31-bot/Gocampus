@@ -5,6 +5,7 @@ const Task = require('../models/Task');
 const User = require('../models/User');
 const GigMessage = require('../models/GigMessage');
 const PaymentRequest = require('../models/PaymentRequest');
+const QrPhoto = require('../models/QrPhoto');
 const { protect } = require('../middleware/auth');
 const UPI = require('../utils/upi');
 
@@ -12,6 +13,7 @@ router.use(protect);
 const EXPIRY_MS = (Number(process.env.PAYMENT_EXPIRY_MINUTES) || 30) * 60000;
 const bad = (res, message, status = 400, code) => res.status(status).json({ message, ...(code ? { code } : {}) });
 const OPEN = ['CREATED', 'PENDING'];
+const PHOTO = /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/;
 const same = (a, b) => String(a) === String(b);
 
 // load the gig and make sure the person is its poster or its helper
@@ -48,7 +50,7 @@ const card = (pr, role) => ({
   reference: pr.transactionReference, createdAt: pr.createdAt, expiresAt: pr.expiresAt, verifiedAt: pr.verifiedAt || null,
   attempts: pr.attempts, utr: pr.customerUtr || '', confirmedBy: pr.verifiedBy ? 'helper' : '',
   // only the customer gets the pay link, and only while it can still be paid
-  method: pr.method || 'qr',
+  method: pr.method || 'qr', hasPhoto: !!pr.hasPhoto,
   ...(role === 'customer' && OPEN.includes(pr.status)
     ? { ...(pr.method === 'mobile' ? {} : { payLink: UPI.link(pr), payLinks: UPI.links(pr) }), manual: { kind: pr.method === 'mobile' ? 'mobile' : 'upi', upi: pr.merchantUpi, name: pr.merchantName, amount: (pr.amountPaise / 100).toFixed(2) } } : {}),
 });
@@ -110,6 +112,8 @@ router.post('/:taskId/payment-requests', room, async (req, res, next) => {
     }
     if (paise < UPI.MIN_PAISE || paise > UPI.MAX_PAISE) return bad(res, 'The amount must be between ₹1 and ₹10,000.', 422, 'amount');
     await expireOld({ task: req.task._id });
+    const photo = req.body.photo;
+    if (photo !== undefined && (typeof photo !== 'string' || photo.length > 600000 || !PHOTO.test(photo))) return bad(res, 'The QR photo must be a small JPEG.', 422, 'photo');
     const qrHash = crypto.createHash('sha256').update(`${method}|${q.upi}|${paise}|${q.ref}`).digest('hex');
     // the same shop and amount cannot be sent twice while the first one is still open
     if (await PaymentRequest.findOne({ task: req.task._id, qrHash, status: { $in: OPEN } }).select('_id').lean()) return bad(res, 'You already sent this payment request.', 409, 'duplicate');
@@ -120,8 +124,18 @@ router.post('/:taskId/payment-requests', room, async (req, res, next) => {
       amountPaise: paise, qrHash, qrQuery: q.qrQuery, qrRef: q.ref, mc: q.mc, transactionReference: q.ref || `GC${requestId.slice(4)}`,
       expiresAt: new Date(Date.now() + EXPIRY_MS), audit: [{ status: 'CREATED', by: 'partner', note: 'sent in chat', at: new Date() }],
     });
+    if (photo) { await QrPhoto.create({ request: pr._id, data: photo }); await PaymentRequest.updateOne({ _id: pr._id }, { $set: { hasPhoto: true } }); pr.hasPhoto = true; }
     await GigMessage.create({ task: req.task._id, sender: req.user._id, kind: 'payment', payment: pr._id });
     res.status(201).json({ payment: card(pr, 'partner') });
+  } catch (e) { next(e); }
+});
+
+// the photo of the shop's QR, for the two people in this chat only
+router.get('/payment-requests/:id/photo', owned, async (req, res, next) => {
+  try {
+    const p = await QrPhoto.findOne({ request: req.pr._id }).lean();
+    if (!p) return bad(res, 'There is no QR photo for this request.', 404);
+    res.json({ photo: p.data });
   } catch (e) { next(e); }
 });
 
