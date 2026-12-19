@@ -921,3 +921,7 @@ fieldset.field { border: 0; padding: 0; min-width: 0; }
 .qr-card small { color: #8792a6; font-weight: 700; } .qr-card b { font-size: 1.15rem; }
 .qr-fixed { font-size: 2rem !important; letter-spacing: -0.03em; }
 .qr-amt { display: flex; align-items: center; gap: 6px; font-size: 2rem; font-weight: 800; } .qr-amt input { font-size: 2rem; font-weight: 800; width: 100%; border: 0; background: transparent; outline: none; }
+
+.pm-apps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 16px 0; }
+.pm-app { display: grid; place-items: center; height: 46px; border-radius: 14px; background: #2457ff; color: #fff; font-weight: 800; font-size: 0.9rem; text-decoration: none; }
+.pm-app.other { background: #eef1f8; color: #4a5568; }

@@ -3,6 +3,9 @@ import api, { errMsg } from '../api';
 import { useToast } from './Toast';
 import { rupees } from '../utils/upi';
 
+// iPhone has no UPI app chooser, and WhatsApp answers a plain upi:// link. So on iPhone we show one button per payment app.
+const IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+const APPS = [['phonepe', 'PhonePe'], ['gpay', 'Google Pay'], ['paytm', 'Paytm']];
 const LABEL = { CREATED: 'Waiting', PENDING: 'Pending', PAID: 'Paid', FAILED: 'Failed', EXPIRED: 'Expired', CANCELLED: 'Cancelled' };
 const when = (d) => new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
@@ -32,8 +35,16 @@ export default function PaymentCard({ p, role, onChange }) {
       </div>
       {role === 'customer' && open && p.payLink && (
         <>
-          <a className="pay-go" href={p.payLink} onClick={pay}>Pay {rupees(p.amount)} via UPI</a>
-          {opened && <p className="pm-note">If no payment app opened, install PhonePe, Google Pay or Paytm and tap Pay again.</p>}
+          {IOS && p.payLinks ? (
+            <>
+              <p className="pm-note">Pay with</p>
+              <div className="pm-apps">
+                {APPS.map(([k, name]) => <a key={k} className="pm-app" href={p.payLinks[k]} onClick={pay}>{name}</a>)}
+                <a className="pm-app other" href={p.payLinks.upi} onClick={pay}>Other UPI app</a>
+              </div>
+            </>
+          ) : <a className="pay-go" href={p.payLink} onClick={pay}>Pay {rupees(p.amount)} via UPI</a>}
+          {opened && <p className="pm-note">If the app did not open, make sure it is installed, or try another one.</p>}
           {(opened || p.status === 'PENDING') && !report && <button className="pm-link" onClick={() => setReport(true)}>I have paid</button>}
           {report && (
             <div className="pm-report">

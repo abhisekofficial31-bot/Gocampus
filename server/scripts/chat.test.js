@@ -46,11 +46,13 @@ const QR = (o) => `upi://pay?${new URLSearchParams({ pa: 'abcstore@okaxis', pn: 
   const cardC = cm.find((m) => m.payment.id === id).payment;
   const link = cardC.payLink;
   check('customer gets the pay link with receiver, exact amount, name', /^upi:\/\/pay\?/.test(link) && link.includes('pa=abcstore%40okaxis') && link.includes('am=30.00') && link.includes('pn=ABC%20Store') && link.includes('cu=INR') && link.includes(id));
+  const L = cm.find((m) => m.payment.id === id).payment.payLinks;
+  check('each payment app has its own link with the same receiver and amount', ['phonepe://pay?', 'gpay://upi/pay?', 'paytmmp://pay?', 'upi://pay?'].every((b) => Object.values(L).some((u) => u.startsWith(b) && u.includes('pa=abcstore%40okaxis') && u.includes('am=30.00'))), JSON.stringify(L));
   const bLink = cm.find((m) => m.payment.reference === 'TR12345').payment.payLink;
   check('shop reference and category go into the link only when the QR had them', bLink.includes('tr=TR12345') && bLink.includes('mc=5411') && !link.includes('tr=') && bLink.includes('am=45.50'));
   const hm = (await call('GET', M + '/messages', H.t)).data.messages.filter((m) => m.kind === 'payment');
-  check('the helper does not get a pay link', hm.every((m) => !m.payment.payLink));
-  check('merchant UPI id is not shown as a field', !JSON.stringify(cm.map((m) => ({ ...m.payment, payLink: 0 }))).includes('okaxis'));
+  check('the helper does not get a pay link', hm.every((m) => !m.payment.payLink && !m.payment.payLinks));
+  check('merchant UPI id is not shown as a field', !JSON.stringify(cm.map((m) => ({ ...m.payment, payLink: 0, payLinks: 0 }))).includes('okaxis'));
 
   console.log('-- 12 duplicate attempts / 14 closes the app / 15 returns / 4 never trusted');
   check('customer cannot confirm', (await call('POST', `/chat/payment-requests/${id}/confirm`, C.t)).status === 403);

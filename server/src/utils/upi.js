@@ -27,10 +27,14 @@ exports.parse = (raw) => {
 exports.MIN_PAISE = 100; // Rs 1
 exports.MAX_PAISE = 1000000; // Rs 10,000
 
-// the link the customer's UPI app opens; amount and receiver are filled in
-exports.link = (r) => {
+// The links the customer's UPI apps open; amount and receiver are filled in.
+// Android shows its own app chooser for upi://. iPhone has none, and WhatsApp grabs upi://, so each app also has its own link.
+const BASES = { upi: 'upi://pay', phonepe: 'phonepe://pay', gpay: 'gpay://upi/pay', paytm: 'paytmmp://pay' };
+exports.links = (r) => {
   const q = new URLSearchParams({ pa: r.merchantUpi, pn: r.merchantName, am: (r.amountPaise / 100).toFixed(2), cu: 'INR', tn: `GoCampus ${r.requestId}` });
   if (r.qrRef) q.set('tr', r.qrRef);
   if (r.mc) q.set('mc', r.mc);
-  return `upi://pay?${q.toString().replace(/\+/g, '%20')}`;
+  const tail = q.toString().replace(/\+/g, '%20');
+  return Object.fromEntries(Object.entries(BASES).map(([k, b]) => [k, `${b}?${tail}`]));
 };
+exports.link = (r) => exports.links(r).upi;

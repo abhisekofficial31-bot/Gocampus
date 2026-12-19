@@ -48,7 +48,7 @@ const card = (pr, role) => ({
   reference: pr.transactionReference, createdAt: pr.createdAt, expiresAt: pr.expiresAt, verifiedAt: pr.verifiedAt || null,
   attempts: pr.attempts, utr: pr.customerUtr || '', confirmedBy: pr.verifiedBy ? 'helper' : '',
   // only the customer gets the pay link, and only while it can still be paid
-  ...(role === 'customer' && OPEN.includes(pr.status) ? { payLink: UPI.link(pr) } : {}),
+  ...(role === 'customer' && OPEN.includes(pr.status) ? { payLink: UPI.link(pr), payLinks: UPI.links(pr) } : {}),
 });
 
 router.get('/:taskId/messages', room, async (req, res, next) => {
