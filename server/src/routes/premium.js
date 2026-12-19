@@ -2,7 +2,7 @@
 const router = require('express').Router();
 const User = require('../models/User');
 const Task = require('../models/Task');
-const { protect } = require('../middleware/auth');
+const { protect, isAdmin } = require('../middleware/auth');
 const crypto = require('crypto');
 const { PRICE, DAYS, active, settle } = require('../utils/premium');
 
@@ -113,6 +113,37 @@ router.post('/buy', async (req, res, next) => {
       return res.status(s.active ? 409 : 402).json({ message: s.active ? 'You already have Premium' : `You need ₹${PRICE} in your balance`, ...s });
     }
     res.status(201).json(await status(req.user._id));
+  } catch (e) { next(e); }
+});
+
+// Admin: give Premium to someone for free, take it away, or see who has it
+const admin = (req, res, next) => (isAdmin(req.user) ? next() : res.status(403).json({ message: 'Not allowed' }));
+const byEmail = (b) => (typeof b.email === 'string' ? b.email.trim().toLowerCase() : '');
+
+router.get('/admin/list', admin, async (req, res, next) => {
+  try {
+    const users = await User.find({ premiumUntil: { $gt: new Date() } }).select('name email premiumUntil premiumPaid').sort({ premiumUntil: -1 }).limit(200).lean();
+    res.json({ users: users.map((u) => ({ id: u._id, name: u.name, email: u.email, until: u.premiumUntil, free: !u.premiumPaid })) });
+  } catch (e) { next(e); }
+});
+
+router.post('/admin/grant', admin, async (req, res, next) => {
+  try {
+    const days = Number(req.body.days) || 30;
+    if (!Number.isInteger(days) || days < 1 || days > 3650) return res.status(400).json({ message: 'Days must be 1 to 3650' });
+    const now = new Date();
+    const user = await User.findOneAndUpdate({ email: byEmail(req.body) },
+      { $set: { premiumStart: now, premiumUntil: new Date(now.getTime() + days * 86400000), premiumPaid: 0, premiumSettled: true, premiumOrder: null } }, { new: true });
+    if (!user) return res.status(404).json({ message: 'No user with that email' });
+    res.json({ name: user.name, until: user.premiumUntil });
+  } catch (e) { next(e); }
+});
+
+router.post('/admin/revoke', admin, async (req, res, next) => {
+  try {
+    const user = await User.findOneAndUpdate({ email: byEmail(req.body) }, { $set: { premiumUntil: null, premiumSettled: true } }, { new: true });
+    if (!user) return res.status(404).json({ message: 'No user with that email' });
+    res.json({ name: user.name });
   } catch (e) { next(e); }
 });
 

@@ -3,6 +3,7 @@ import api, { errMsg } from '../api';
 import ConfirmButton from '../components/ConfirmButton';
 import PhotoViewer from '../components/PhotoViewer';
 import Payouts from '../components/Payouts';
+import PremiumAdmin from '../components/PremiumAdmin';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { useToast } from '../components/Toast';
@@ -33,6 +34,7 @@ function AdminPage() {
     <div className="wrap page">
       <div className="page-head"><div><h1>Moderation</h1><p className="sub">Handle each report within 24 hours.</p></div></div>
       <Payouts />
+      <PremiumAdmin />
       <h2 className="section-title">Reports</h2>
       {reports === null ? <div className="skeleton" /> : reports.length === 0 ? (
         <div className="empty"><h3>No open reports</h3></div>
