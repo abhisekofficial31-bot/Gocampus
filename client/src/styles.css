@@ -929,3 +929,5 @@ fieldset.field { border: 0; padding: 0; min-width: 0; }
 .pm-manual { margin: 8px 16px 0; padding: 10px 12px; border-radius: 14px; background: #f4f6fb; display: grid; gap: 8px; }
 .pm-manual .pm-note { margin: 0; } .pm-manual small { color: #8792a6; font-weight: 600; }
 .pm-copy { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .pm-copy span { display: grid; min-width: 0; } .pm-copy b { word-break: break-all; }
+
+.qr-tabs { margin: 0 0 12px; flex-wrap: wrap; } .qr-sheet > input { width: 100%; margin-top: 8px; }

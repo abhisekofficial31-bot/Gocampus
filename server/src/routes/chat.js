@@ -48,7 +48,9 @@ const card = (pr, role) => ({
   reference: pr.transactionReference, createdAt: pr.createdAt, expiresAt: pr.expiresAt, verifiedAt: pr.verifiedAt || null,
   attempts: pr.attempts, utr: pr.customerUtr || '', confirmedBy: pr.verifiedBy ? 'helper' : '',
   // only the customer gets the pay link, and only while it can still be paid
-  ...(role === 'customer' && OPEN.includes(pr.status) ? { payLink: UPI.link(pr), payLinks: UPI.links(pr), manual: { upi: pr.merchantUpi, name: pr.merchantName, amount: (pr.amountPaise / 100).toFixed(2) } } : {}),
+  method: pr.method || 'qr',
+  ...(role === 'customer' && OPEN.includes(pr.status)
+    ? { ...(pr.method === 'mobile' ? {} : { payLink: UPI.link(pr), payLinks: UPI.links(pr) }), manual: { kind: pr.method === 'mobile' ? 'mobile' : 'upi', upi: pr.merchantUpi, name: pr.merchantName, amount: (pr.amountPaise / 100).toFixed(2) } } : {}),
 });
 
 router.get('/:taskId/messages', room, async (req, res, next) => {
@@ -84,7 +86,19 @@ router.post('/:taskId/payment-requests', room, async (req, res, next) => {
   try {
     if (req.role !== 'partner') return bad(res, 'Only the helper can send a payment request.', 403);
     if (req.task.status !== 'accepted') return bad(res, 'This gig is finished.', 409);
-    const q = UPI.parse(req.body.qr);
+    // the receiver comes from a scanned QR, or from a typed UPI ID or mobile number
+    const method = ['upi', 'mobile'].includes(req.body.method) ? req.body.method : 'qr';
+    const nameIn = typeof req.body.name === 'string' ? req.body.name.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 60) : '';
+    let q;
+    if (method === 'upi') {
+      const id = typeof req.body.upiId === 'string' ? req.body.upiId.trim() : '';
+      if (!UPI.validUpiId(id)) return bad(res, 'That UPI ID does not look right. It looks like name@bank.', 422, 'qr');
+      q = { upi: id, name: nameIn || id.split('@')[0], amountPaise: null, ref: '', mc: '', qrQuery: new URLSearchParams({ pa: id, ...(nameIn ? { pn: nameIn } : {}) }).toString() };
+    } else if (method === 'mobile') {
+      const num = typeof req.body.mobile === 'string' ? req.body.mobile.replace(/[\s-]/g, '').replace(/^(\+91|91|0)(?=\d{10}$)/, '') : '';
+      if (!/^[6-9]\d{9}$/.test(num)) return bad(res, 'Enter a 10 digit mobile number.', 422, 'qr');
+      q = { upi: num, name: nameIn || `+91 ${num}`, amountPaise: null, ref: '', mc: '', qrQuery: '' };
+    } else q = UPI.parse(req.body.qr);
     if (q.error) return bad(res, q.error, 422, 'qr');
     let paise = q.amountPaise;
     if (paise === null) {
@@ -96,13 +110,13 @@ router.post('/:taskId/payment-requests', room, async (req, res, next) => {
     }
     if (paise < UPI.MIN_PAISE || paise > UPI.MAX_PAISE) return bad(res, 'The amount must be between ₹1 and ₹10,000.', 422, 'amount');
     await expireOld({ task: req.task._id });
-    const qrHash = crypto.createHash('sha256').update(`${q.upi}|${paise}|${q.ref}`).digest('hex');
+    const qrHash = crypto.createHash('sha256').update(`${method}|${q.upi}|${paise}|${q.ref}`).digest('hex');
     // the same shop and amount cannot be sent twice while the first one is still open
     if (await PaymentRequest.findOne({ task: req.task._id, qrHash, status: { $in: OPEN } }).select('_id').lean()) return bad(res, 'You already sent this payment request.', 409, 'duplicate');
     if ((await PaymentRequest.countDocuments({ task: req.task._id, status: { $in: OPEN } })) >= 3) return bad(res, 'Three payment requests are already waiting. Finish or cancel one first.', 429);
     const requestId = `GCP-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
     const pr = await PaymentRequest.create({
-      requestId, task: req.task._id, customer: req.task.postedBy, partner: req.user._id, merchantName: q.name, merchantUpi: q.upi,
+      requestId, method, task: req.task._id, customer: req.task.postedBy, partner: req.user._id, merchantName: q.name, merchantUpi: q.upi,
       amountPaise: paise, qrHash, qrQuery: q.qrQuery, qrRef: q.ref, mc: q.mc, transactionReference: q.ref || `GC${requestId.slice(4)}`,
       expiresAt: new Date(Date.now() + EXPIRY_MS), audit: [{ status: 'CREATED', by: 'partner', note: 'sent in chat', at: new Date() }],
     });

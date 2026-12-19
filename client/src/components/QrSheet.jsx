@@ -15,6 +15,9 @@ export default function QrSheet({ taskId, onClose, onSent }) {
   const [camera, setCamera] = useState(false);
   const [amount, setAmount] = useState('');
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState('qr'); // qr | upi | mobile
+  const [id, setId] = useState('');
+  const [shop, setShop] = useState('');
 
   const stop = () => { stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; setCamera(false); };
   useEffect(() => stop, []);
@@ -63,12 +66,18 @@ export default function QrSheet({ taskId, onClose, onSent }) {
     img.src = URL.createObjectURL(f);
   };
 
-  const needsAmount = q && q.amount == null;
-  const valid = q && (q.amount != null || (/^\d{1,7}(\.\d{1,2})?$/.test(amount) && Number(amount) >= 1 && Number(amount) <= 10000));
+  const typed = mode !== 'qr';
+  const needsAmount = typed || (q && q.amount == null);
+  const amountOk = /^\d{1,7}(\.\d{1,2})?$/.test(amount) && Number(amount) >= 1 && Number(amount) <= 10000;
+  const idOk = mode === 'upi' ? /^[a-zA-Z0-9][a-zA-Z0-9.\-_]{1,255}@[a-zA-Z][a-zA-Z0-9]{1,63}$/.test(id.trim()) : /^[6-9]\d{9}$/.test(id.replace(/\D/g, '').slice(-10)) && id.replace(/\D/g, '').length >= 10;
+  const valid = typed ? idOk && amountOk : q && (q.amount != null || amountOk);
   const send = async () => {
     setBusy(true);
     try {
-      await api.post(`/chat/${taskId}/payment-requests`, { qr: q.raw, ...(needsAmount ? { amount } : {}) });
+      const body = mode === 'qr' ? { qr: q.raw, ...(needsAmount ? { amount } : {}) }
+        : mode === 'upi' ? { method: 'upi', upiId: id.trim(), name: shop, amount }
+          : { method: 'mobile', mobile: id.replace(/\D/g, '').slice(-10), name: shop, amount };
+      await api.post(`/chat/${taskId}/payment-requests`, body);
       toast('Payment request sent');
       onSent(); onClose();
     } catch (e) { setErr(errMsg(e)); } finally { setBusy(false); }
@@ -77,7 +86,23 @@ export default function QrSheet({ taskId, onClose, onSent }) {
   return (
     <Sheet label="Send QR" onClose={() => { stop(); onClose(); }}>
       <div className="qr-sheet">
-        {!q && (
+        <div className="chips qr-tabs" role="tablist">
+          {[['qr', 'Scan QR'], ['upi', 'UPI ID'], ['mobile', 'Mobile number']].map(([k, label]) => (
+            <button key={k} type="button" role="tab" className="chip" aria-selected={mode === k} aria-pressed={mode === k} onClick={() => { setMode(k); setErr(''); setQ(null); stop(); }}>{label}</button>
+          ))}
+        </div>
+        {typed && (
+          <>
+            <h2>{mode === 'upi' ? 'Shop’s UPI ID' : 'Shop’s mobile number'}</h2>
+            <p className="muted">{mode === 'upi' ? 'Your customer gets a Pay button with this UPI ID and the amount filled in.' : 'Your customer gets the number and amount to copy, then pays with “Pay to mobile number” in any UPI app.'}</p>
+            <input value={id} onChange={(e) => setId(e.target.value)} inputMode={mode === 'upi' ? 'email' : 'tel'} autoCapitalize="none" autoComplete="off" placeholder={mode === 'upi' ? 'shopname@okaxis' : '98765 43210'} aria-label={mode === 'upi' ? 'UPI ID' : 'Mobile number'} />
+            <input value={shop} onChange={(e) => setShop(e.target.value)} maxLength={60} placeholder="Shop name (optional)" aria-label="Shop name" />
+            <div className="qr-card"><small>Amount you paid</small><div className="qr-amt"><span>₹</span><input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} placeholder="0" aria-label="Amount" /></div></div>
+            {err && <p role="alert" className="qr-err">{err}</p>}
+            <button className="btn btn-primary btn-block" disabled={!valid || busy} onClick={send}>{busy ? 'Sending…' : `Send ${valid ? rupees(Number(amount)) : ''} request`}</button>
+          </>
+        )}
+        {!typed && !q && (
           <>
             <h2>Scan the shop’s QR</h2>
             <p className="muted">Point the camera at the shopkeeper’s UPI QR. Your customer will get a Pay button with everything filled in.</p>
@@ -89,7 +114,7 @@ export default function QrSheet({ taskId, onClose, onSent }) {
             </div>
           </>
         )}
-        {q && (
+        {!typed && q && (
           <>
             <h2>Check and send</h2>
             <div className="qr-card">

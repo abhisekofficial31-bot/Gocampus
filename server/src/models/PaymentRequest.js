@@ -6,8 +6,9 @@ const schema = new mongoose.Schema({
   task: { type: mongoose.Schema.Types.ObjectId, ref: 'Task', required: true, index: true }, // the delivery
   customer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   partner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  method: { type: String, enum: ['qr', 'upi', 'mobile'], default: 'qr' }, // how the helper gave us the receiver
   merchantName: { type: String, required: true },
-  merchantUpi: { type: String, required: true },
+  merchantUpi: { type: String, required: true }, // for method 'mobile' this is the 10 digit number
   amountPaise: { type: Number, required: true },
   currency: { type: String, default: 'INR' },
   qrHash: { type: String, required: true }, // fingerprint of the scanned text, so the same QR is not sent twice

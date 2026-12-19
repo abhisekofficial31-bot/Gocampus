@@ -40,9 +40,9 @@ export default function PaymentCard({ p, role, onChange }) {
         <small>Merchant</small><b>{p.merchant}</b>
         <div className="pm-amount">{rupees(p.amount)}</div>
       </div>
-      {role === 'customer' && open && p.payLink && (
+      {role === 'customer' && open && p.manual && (
         <>
-          {IOS && p.payLinks ? (
+          {p.payLink && (IOS && p.payLinks ? (
             <>
               <p className="pm-note">Pay with</p>
               <div className="pm-apps">
@@ -50,18 +50,20 @@ export default function PaymentCard({ p, role, onChange }) {
                 <a className="pm-app other" href={p.payLinks.upi} onClick={pay}>Other UPI app</a>
               </div>
             </>
-          ) : <a className="pay-go" href={p.payLink} onClick={pay}>Pay {rupees(p.amount)} via UPI</a>}
-          {p.manual && !manual && <button className="pm-link" onClick={() => setManual(true)}>Payment declined? Pay another way</button>}
-          {p.manual && manual && (
+          ) : <a className="pay-go" href={p.payLink} onClick={pay}>Pay {rupees(p.amount)} via UPI</a>)}
+          {p.payLink && !manual && <button className="pm-link" onClick={() => setManual(true)}>Payment declined? Pay another way</button>}
+          {(manual || !p.payLink) && (
             <div className="pm-manual">
-              <p className="pm-note">Some apps block payments that start from another app. Open any UPI app, choose <b>Pay to UPI ID</b>, and enter these:</p>
-              <Copy label="UPI ID" value={p.manual.upi} />
+              <p className="pm-note">{p.manual.kind === 'mobile'
+                ? <>Open any UPI app, choose <b>Pay to mobile number</b>, and enter these:</>
+                : <>Some apps block payments that start from another app. Open any UPI app, choose <b>Pay to UPI ID</b>, and enter these:</>}</p>
+              <Copy label={p.manual.kind === 'mobile' ? 'Mobile number' : 'UPI ID'} value={p.manual.upi} />
               <Copy label="Amount" value={p.manual.amount} />
               <small>Shop: {p.manual.name}</small>
             </div>
           )}
           {opened && <p className="pm-note">If the app did not open, make sure it is installed, or try another one.</p>}
-          {(opened || p.status === 'PENDING') && !report && <button className="pm-link" onClick={() => setReport(true)}>I have paid</button>}
+          {(opened || p.status === 'PENDING' || !p.payLink) && !report && <button className="pm-link" onClick={() => setReport(true)}>I have paid</button>}
           {report && (
             <div className="pm-report">
               <input inputMode="numeric" maxLength={12} value={utr} onChange={(e) => setUtr(e.target.value.replace(/\D/g, ''))} placeholder="UPI reference, 12 digits (optional)" aria-label="UPI reference" />
