@@ -4,6 +4,7 @@ import { Privacy, Terms, Support, DeleteInfo } from './pages/Legal';
 import Admin from './pages/Admin';
 const AdminPeers = lazy(() => import('./pages/AdminPeers')); // keeps the map library out of everyone else's download
 import Nearby from './pages/Nearby';
+import Chat from './pages/Chat';
 import PeerBeat from './components/PeerBeat';
 import { useAuth } from './AuthContext';
 import { Capacitor } from '@capacitor/core';
@@ -46,7 +47,7 @@ export default function App() {
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 
   // Signed-in screens and login have no top bar or footer on phones: the tab bar is the navigation.
-  const appScreen = pathname === '/login' || (user && /^\/(dashboard|post-task|my-tasks|profile|bazaar|item|sell|groups|nearby)(\/|$)/.test(pathname));
+  const appScreen = pathname === '/login' || (user && /^\/(dashboard|post-task|my-tasks|profile|bazaar|item|sell|groups|nearby|chat)(\/|$)/.test(pathname));
 
   return (
     <div className={appScreen ? 'app-screen' : undefined}>
@@ -70,6 +71,7 @@ export default function App() {
           <Route path="/delete-account" element={<DeleteInfo />} />
           <Route path="/admin" element={<Protected><Admin /></Protected>} />
           <Route path="/admin/peers" element={<Protected><Suspense fallback={<div className="wrap page"><div className="skeleton" /></div>}><AdminPeers /></Suspense></Protected>} />
+          <Route path="/chat/:taskId" element={<Protected><Chat /></Protected>} />
           <Route path="/nearby" element={<Protected><Nearby /></Protected>} />
           <Route path="/demo" element={<DemoGate><DemoAvailable /></DemoGate>} />
           <Route path="/demo/post" element={<DemoGate><DemoPost /></DemoGate>} />

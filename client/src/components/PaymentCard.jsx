@@ -1,0 +1,64 @@
+import { useState } from 'react';
+import api, { errMsg } from '../api';
+import { useToast } from './Toast';
+import { rupees } from '../utils/upi';
+
+const LABEL = { CREATED: 'Waiting', PENDING: 'Pending', PAID: 'Paid', FAILED: 'Failed', EXPIRED: 'Expired', CANCELLED: 'Cancelled' };
+const when = (d) => new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+// The payment request inside the chat
+export default function PaymentCard({ p, role, onChange }) {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const [report, setReport] = useState(false);
+  const [utr, setUtr] = useState('');
+  const open = p.status === 'CREATED' || p.status === 'PENDING';
+  const call = async (path, body) => {
+    setBusy(true);
+    try { await api.post(`/chat/payment-requests/${p.id}/${path}`, body); onChange(); } catch (e) { toast(errMsg(e), 'error'); onChange(); } finally { setBusy(false); }
+  };
+  const pay = () => {
+    // the browser follows the upi:// link; we only note that an attempt started. That never marks it paid.
+    api.post(`/chat/payment-requests/${p.id}/started`).then(onChange).catch(() => {});
+    setOpened(true);
+  };
+  return (
+    <div className={`pay-msg s-${p.status}`}>
+      <div className="pm-head"><span>GoCampus Payment Request</span><i className={`pm-status s-${p.status}`}>{LABEL[p.status]}</i></div>
+      <div className="pm-body">
+        <small>Merchant</small><b>{p.merchant}</b>
+        <div className="pm-amount">{rupees(p.amount)}</div>
+      </div>
+      {role === 'customer' && open && p.payLink && (
+        <>
+          <a className="pay-go" href={p.payLink} onClick={pay}>Pay {rupees(p.amount)} via UPI</a>
+          {opened && <p className="pm-note">If no payment app opened, install PhonePe, Google Pay or Paytm and tap Pay again.</p>}
+          {(opened || p.status === 'PENDING') && !report && <button className="pm-link" onClick={() => setReport(true)}>I have paid</button>}
+          {report && (
+            <div className="pm-report">
+              <input inputMode="numeric" maxLength={12} value={utr} onChange={(e) => setUtr(e.target.value.replace(/\D/g, ''))} placeholder="UPI reference, 12 digits (optional)" aria-label="UPI reference" />
+              <button className="btn btn-primary btn-sm" disabled={busy || (utr && utr.length !== 12)} onClick={() => call('reported', { utr })}>Tell the helper</button>
+            </div>
+          )}
+          <button className="pm-link" onClick={() => call('cancel')} disabled={busy}>Cancel request</button>
+        </>
+      )}
+      {role === 'customer' && p.status === 'PENDING' && !p.payLink && <p className="pm-note">Waiting for your helper to confirm.</p>}
+      {role === 'partner' && open && (
+        <>
+          <p className="pm-note">{p.status === 'PENDING' ? `The customer says they paid${p.utr ? ` (ref ${p.utr})` : ''}. Check with the shop, then confirm.` : 'Waiting for the customer to pay.'}</p>
+          <div className="pm-actions">
+            <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => call('confirm')}>Shop got the money</button>
+            <button className="btn btn-secondary btn-sm" disabled={busy} onClick={() => call('not-received')}>Not received</button>
+            <button className="pm-link" disabled={busy} onClick={() => call('cancel')}>Cancel</button>
+          </div>
+        </>
+      )}
+      {p.status === 'PAID' && <p className="pm-note ok">Confirmed by your helper{p.verifiedAt ? ` · ${when(p.verifiedAt)}` : ''}. This is not a bank statement.</p>}
+      {p.status === 'FAILED' && <p className="pm-note">The shop did not get the money. Your helper can send a new request.</p>}
+      {p.status === 'EXPIRED' && <p className="pm-note">This request ran out of time. Ask for a new one.</p>}
+      <div className="pm-foot"><span>Ref {p.reference}</span><span>{when(p.createdAt)}</span></div>
+    </div>
+  );
+}

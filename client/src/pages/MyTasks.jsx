@@ -146,6 +146,7 @@ export default function MyTasks() {
                     </ConfirmButton>
                   )}
                   {t.status === 'accepted' && <Contact person={t.acceptedBy} />}
+                  {t.acceptedBy && ['accepted', 'completed'].includes(t.status) && <Link className="btn btn-secondary btn-sm" to={`/chat/${t._id}`}>Chat</Link>}
                   {t.status === 'accepted' && (
                     <ConfirmButton onConfirm={() => act(t._id, 'release', 'Helper removed. The gig is open again.')} confirmLabel="Tap again to remove">
                       Remove helper
@@ -168,6 +169,7 @@ export default function MyTasks() {
                 <TaskCard key={t._id} task={t} steps>
                   {t.status === 'accepted' && <span className="chit-note">Waiting for the poster to mark it as done.</span>}
                   {t.status === 'accepted' && <Contact person={t.postedBy} />}
+                  {['accepted', 'completed'].includes(t.status) && <Link className="btn btn-secondary btn-sm" to={`/chat/${t._id}`}>Chat &amp; Send QR</Link>}
                   {t.status === 'accepted' && (
                     <ConfirmButton onConfirm={() => act(t._id, 'release', 'You left the task.')} confirmLabel="Tap again to leave">
                       I can’t do this
