@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../api';
 import { useAuth } from '../AuthContext';
 import { useToast } from './Toast';
+import { getPosition } from '../utils/geo';
+import { useLive } from '../utils/bazaar';
 import { alertsOn, notify, turnOnAlerts, turnOffAlerts, canAlert } from '../utils/alerts';
 
 // Watches for gigs other people post and tells this person right away
@@ -38,6 +41,23 @@ export default function GigAlerts() {
   return null;
 }
 
+// A green dot and how many helpers are online near you. Nothing else is shown here; tapping it opens the full page.
+function OnlineNow() {
+  const [n, setN] = useState(null);
+  const pos = useRef(null);
+  const at = useRef(0);
+  const load = useCallback(async () => {
+    try {
+      if (!pos.current || Date.now() - at.current > 60000) { pos.current = await getPosition({ maxAge: 60000 }); at.current = Date.now(); }
+      setN((await api.get('/peers/nearby', { params: pos.current })).data.total);
+    } catch { /* location off or offline: show nothing */ }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  useLive(load, 10000);
+  if (n === null) return null;
+  return <Link to="/nearby" className="online-now" aria-label={`${n} helpers online near you`}><i className={n ? 'on' : ''} />{n} online</Link>;
+}
+
 // Always-visible switch on the home page: gig alerts on or off
 export function AlertsPrompt() {
   const [on, setOn] = useState(alertsOn());
@@ -52,6 +72,7 @@ export function AlertsPrompt() {
   return (
     <div className="card alerts-prompt">
       <span>🔔 New gig alerts<small className="alerts-state">{on ? 'On. You get a ping when someone posts a gig.' : 'Off'}</small></span>
+      <OnlineNow />
       <button type="button" role="switch" aria-checked={on} aria-label="New gig alerts" className={`switch${on ? ' on' : ''}`} onClick={flip}><i /></button>
       {denied && <small role="alert">Notifications are blocked. Allow them in your browser or phone settings, then try again.</small>}
     </div>

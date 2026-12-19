@@ -870,3 +870,8 @@ fieldset.field { border: 0; padding: 0; min-width: 0; }
 .ap-log { margin: 6px 0; font-size: 0.9rem; }
 .ap-exact { padding: 10px; border-radius: 12px; background: #fff7e6; font-weight: 700; word-break: break-all; }
 .ap-detail h3 { margin: 16px 0 6px; }
+
+.online-now { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; margin-right: 10px; padding: 5px 10px; border-radius: 99px; background: #eefbf3; color: #067647; font-size: 0.8rem; font-weight: 800; text-decoration: none; }
+.online-now i { width: 9px; height: 9px; border-radius: 50%; background: #98a2b3; }
+.online-now i.on { background: #14b86a; box-shadow: 0 0 0 4px #14b86a33; animation: pulse 1.6s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px #14b86a00; } }

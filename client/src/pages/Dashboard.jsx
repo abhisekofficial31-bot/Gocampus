@@ -112,7 +112,6 @@ export default function Dashboard() {
       )}
 
       <AlertsPrompt />
-      <Link className="panel np-link" to="/nearby"><b>Helpers near you</b><span className="muted">See who is online around you, or go online to take deliveries</span></Link>
       <div className="toolbar">
         <div className="search">
           <Icon name="search" size={18} />
