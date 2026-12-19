@@ -1,3 +1,4 @@
+import '@fontsource-variable/plus-jakarta-sans';
 import Sheet from './Sheet';
 import { Mascot, CREW } from './Crew';
 
@@ -18,18 +19,24 @@ export default function PaySheet({ gig, onClose }) {
   const href = APPS(gig.payTo, gig.budget, `GoCampus ${gig.title}`)[0][1];
   return (
     <Sheet label="Pay your helper" onClose={onClose}>
-      <div className="pay-card">
-        <div className="pay-to">
-          <span className="pay-av">{initials}</span>
-          <div><small>Paying</small><b>{name}</b></div>
+      <div className="pay-wrap">
+        <div className="pay-card">
+          <div className="pay-to">
+            <span className="pay-av">{initials}</span>
+            <div><small>Paying</small><b>{name}</b></div>
+            <span className="pay-chip">Helper ✓</span>
+          </div>
+          <div className="pay-amt"><sup>₹</sup>{gig.budget}</div>
+          <div className="pay-row"><span>For</span><b>{gig.title}</b></div>
+          <div className="pay-row"><span>Method</span><b>UPI</b></div>
         </div>
-        <div className="pay-amt"><span>₹</span>{gig.budget}</div>
-        <div className="pay-row"><span>For</span><b>{gig.title}</b></div>
-        <div className="pay-row"><span>Method</span><b>UPI</b></div>
+        <a className="pay-go" href={href}>Pay ₹{gig.budget}</a>
+        <p className="pay-note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /></svg>
+          Opens your UPI app with details filled in
+        </p>
+        <button type="button" className="pay-later" onClick={onClose}>Not now</button>
       </div>
-      <a className="btn btn-primary btn-block pay-go" href={href}>Pay ₹{gig.budget}</a>
-      <p className="pay-note">🔒 Opens your phone's UPI app with the amount and receiver already filled in.</p>
-      <button className="btn btn-ghost btn-block" onClick={onClose}>Not now</button>
     </Sheet>
   );
 }
