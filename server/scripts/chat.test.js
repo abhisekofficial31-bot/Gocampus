@@ -50,9 +50,14 @@ const QR = (o) => `upi://pay?${new URLSearchParams({ pa: 'abcstore@okaxis', pn: 
   check('each payment app has its own link with the same receiver and amount', ['phonepe://pay?', 'gpay://upi/pay?', 'paytmmp://pay?', 'upi://pay?'].every((b) => Object.values(L).some((u) => u.startsWith(b) && u.includes('pa=abcstore%40okaxis') && u.includes('am=30.00'))), JSON.stringify(L));
   const bLink = cm.find((m) => m.payment.reference === 'TR12345').payment.payLink;
   check('shop reference and category go into the link only when the QR had them', bLink.includes('tr=TR12345') && bLink.includes('mc=5411') && !link.includes('tr=') && bLink.includes('am=45.50'));
+  const sg = await send({ qr: QR({ pa: 'bigshop@icici', pn: 'Big Shop', mc: '5411', mode: '02', orgid: '000000', sign: 'MEYCIQDabc123==', tn: 'Bill 77' }), amount: 80 });
+  const sgl = (await call('GET', M + '/messages', C.t)).data.messages.find((m) => m.payment?.id === sg.data.payment.id).payment;
+  check('a signed shop QR keeps its signature and own note, and gets only the amount added', ['sign=MEYCIQDabc123%3D%3D', 'mode=02', 'orgid=000000', 'mc=5411', 'tn=Bill%2077', 'am=80.00'].every((x) => sgl.payLink.includes(x)) && !sgl.payLink.includes('GoCampus'), sgl.payLink);
+  check('the customer also gets the UPI id and amount to pay by hand', sgl.manual.upi === 'bigshop@icici' && sgl.manual.amount === '80.00');
+  await call('POST', `/chat/payment-requests/${sg.data.payment.id}/cancel`, C.t);
   const hm = (await call('GET', M + '/messages', H.t)).data.messages.filter((m) => m.kind === 'payment');
   check('the helper does not get a pay link', hm.every((m) => !m.payment.payLink && !m.payment.payLinks));
-  check('merchant UPI id is not shown as a field', !JSON.stringify(cm.map((m) => ({ ...m.payment, payLink: 0, payLinks: 0 }))).includes('okaxis'));
+  check('merchant UPI id is not shown as a field', !JSON.stringify(cm.map((m) => ({ ...m.payment, payLink: 0, payLinks: 0, manual: 0 }))).includes('okaxis'));
 
   console.log('-- 12 duplicate attempts / 14 closes the app / 15 returns / 4 never trusted');
   check('customer cannot confirm', (await call('POST', `/chat/payment-requests/${id}/confirm`, C.t)).status === 403);

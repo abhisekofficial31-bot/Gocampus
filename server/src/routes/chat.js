@@ -48,7 +48,7 @@ const card = (pr, role) => ({
   reference: pr.transactionReference, createdAt: pr.createdAt, expiresAt: pr.expiresAt, verifiedAt: pr.verifiedAt || null,
   attempts: pr.attempts, utr: pr.customerUtr || '', confirmedBy: pr.verifiedBy ? 'helper' : '',
   // only the customer gets the pay link, and only while it can still be paid
-  ...(role === 'customer' && OPEN.includes(pr.status) ? { payLink: UPI.link(pr), payLinks: UPI.links(pr) } : {}),
+  ...(role === 'customer' && OPEN.includes(pr.status) ? { payLink: UPI.link(pr), payLinks: UPI.links(pr), manual: { upi: pr.merchantUpi, name: pr.merchantName, amount: (pr.amountPaise / 100).toFixed(2) } } : {}),
 });
 
 router.get('/:taskId/messages', room, async (req, res, next) => {
@@ -103,7 +103,7 @@ router.post('/:taskId/payment-requests', room, async (req, res, next) => {
     const requestId = `GCP-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
     const pr = await PaymentRequest.create({
       requestId, task: req.task._id, customer: req.task.postedBy, partner: req.user._id, merchantName: q.name, merchantUpi: q.upi,
-      amountPaise: paise, qrHash, qrRef: q.ref, mc: q.mc, transactionReference: q.ref || `GC${requestId.slice(4)}`,
+      amountPaise: paise, qrHash, qrQuery: q.qrQuery, qrRef: q.ref, mc: q.mc, transactionReference: q.ref || `GC${requestId.slice(4)}`,
       expiresAt: new Date(Date.now() + EXPIRY_MS), audit: [{ status: 'CREATED', by: 'partner', note: 'sent in chat', at: new Date() }],
     });
     await GigMessage.create({ task: req.task._id, sender: req.user._id, kind: 'payment', payment: pr._id });

@@ -925,3 +925,7 @@ fieldset.field { border: 0; padding: 0; min-width: 0; }
 .pm-apps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 16px 0; }
 .pm-app { display: grid; place-items: center; height: 46px; border-radius: 14px; background: #2457ff; color: #fff; font-weight: 800; font-size: 0.9rem; text-decoration: none; }
 .pm-app.other { background: #eef1f8; color: #4a5568; }
+
+.pm-manual { margin: 8px 16px 0; padding: 10px 12px; border-radius: 14px; background: #f4f6fb; display: grid; gap: 8px; }
+.pm-manual .pm-note { margin: 0; } .pm-manual small { color: #8792a6; font-weight: 600; }
+.pm-copy { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .pm-copy span { display: grid; min-width: 0; } .pm-copy b { word-break: break-all; }

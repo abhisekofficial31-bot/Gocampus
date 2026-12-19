@@ -9,6 +9,12 @@ const APPS = [['phonepe', 'PhonePe'], ['gpay', 'Google Pay'], ['paytm', 'Paytm']
 const LABEL = { CREATED: 'Waiting', PENDING: 'Pending', PAID: 'Paid', FAILED: 'Failed', EXPIRED: 'Expired', CANCELLED: 'Cancelled' };
 const when = (d) => new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
+function Copy({ label, value }) {
+  const toast = useToast();
+  const copy = async () => { try { await navigator.clipboard.writeText(value); toast(`${label} copied`); } catch { toast(`${label}: ${value}`); } };
+  return <div className="pm-copy"><span><small>{label}</small><b>{value}</b></span><button type="button" className="btn btn-secondary btn-sm" onClick={copy}>Copy</button></div>;
+}
+
 // The payment request inside the chat
 export default function PaymentCard({ p, role, onChange }) {
   const toast = useToast();
@@ -16,6 +22,7 @@ export default function PaymentCard({ p, role, onChange }) {
   const [opened, setOpened] = useState(false);
   const [report, setReport] = useState(false);
   const [utr, setUtr] = useState('');
+  const [manual, setManual] = useState(false);
   const open = p.status === 'CREATED' || p.status === 'PENDING';
   const call = async (path, body) => {
     setBusy(true);
@@ -44,6 +51,15 @@ export default function PaymentCard({ p, role, onChange }) {
               </div>
             </>
           ) : <a className="pay-go" href={p.payLink} onClick={pay}>Pay {rupees(p.amount)} via UPI</a>}
+          {p.manual && !manual && <button className="pm-link" onClick={() => setManual(true)}>Payment declined? Pay another way</button>}
+          {p.manual && manual && (
+            <div className="pm-manual">
+              <p className="pm-note">Some apps block payments that start from another app. Open any UPI app, choose <b>Pay to UPI ID</b>, and enter these:</p>
+              <Copy label="UPI ID" value={p.manual.upi} />
+              <Copy label="Amount" value={p.manual.amount} />
+              <small>Shop: {p.manual.name}</small>
+            </div>
+          )}
           {opened && <p className="pm-note">If the app did not open, make sure it is installed, or try another one.</p>}
           {(opened || p.status === 'PENDING') && !report && <button className="pm-link" onClick={() => setReport(true)}>I have paid</button>}
           {report && (

@@ -1,5 +1,6 @@
 // Reads a UPI payment link (the text inside a shop's UPI QR code) and checks every field. The phone's scan is never trusted; the server reads the text again.
 const UPI_ID = /^[a-zA-Z0-9][a-zA-Z0-9.\-_]{1,255}@[a-zA-Z][a-zA-Z0-9]{1,63}$/;
+const KEEP = new Set(['pa', 'pn', 'cu', 'tn', 'tr', 'mc', 'mode', 'orgid', 'purpose', 'sign', 'url', 'mid', 'msid', 'mtid', 'tid']);
 exports.validUpiId = (s) => typeof s === 'string' && UPI_ID.test(s);
 
 exports.parse = (raw) => {
@@ -19,7 +20,11 @@ exports.parse = (raw) => {
     amountPaise = Math.round(Number(p.am) * 100);
   }
   const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, n);
+  // keep the shop's own parameters (its signature, mode, org id...) so UPI apps can recognise a real shop QR
+  const keep = new URLSearchParams();
+  for (const [k, v] of Object.entries(p)) if (KEEP.has(k) && v && v.length <= 300 && k !== 'am') keep.set(k, v);
   return {
+    qrQuery: keep.toString(),
     upi: p.pa, name: clean(p.pn, 60) || p.pa.split('@')[0], amountPaise, currency: 'INR',
     ref: /^[A-Za-z0-9\-_.]{1,35}$/.test(p.tr || '') ? p.tr : '', mc: /^\d{4}$/.test(p.mc || '') ? p.mc : '',
   };
@@ -31,9 +36,13 @@ exports.MAX_PAISE = 1000000; // Rs 10,000
 // Android shows its own app chooser for upi://. iPhone has none, and WhatsApp grabs upi://, so each app also has its own link.
 const BASES = { upi: 'upi://pay', phonepe: 'phonepe://pay', gpay: 'gpay://upi/pay', paytm: 'paytmmp://pay' };
 exports.links = (r) => {
-  const q = new URLSearchParams({ pa: r.merchantUpi, pn: r.merchantName, am: (r.amountPaise / 100).toFixed(2), cu: 'INR', tn: `GoCampus ${r.requestId}` });
-  if (r.qrRef) q.set('tr', r.qrRef);
-  if (r.mc) q.set('mc', r.mc);
+  // start from the shop's own QR parameters; only the amount is added (a signed shop QR is never edited otherwise)
+  const q = new URLSearchParams(r.qrQuery || '');
+  if (!q.get('pa')) q.set('pa', r.merchantUpi);
+  if (!q.get('pn')) q.set('pn', r.merchantName);
+  q.set('am', (r.amountPaise / 100).toFixed(2));
+  q.set('cu', 'INR');
+  if (!q.get('sign') && !q.get('tn')) q.set('tn', `GoCampus ${r.requestId}`);
   const tail = q.toString().replace(/\+/g, '%20');
   return Object.fromEntries(Object.entries(BASES).map(([k, b]) => [k, `${b}?${tail}`]));
 };

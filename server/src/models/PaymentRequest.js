@@ -11,6 +11,7 @@ const schema = new mongoose.Schema({
   amountPaise: { type: Number, required: true },
   currency: { type: String, default: 'INR' },
   qrHash: { type: String, required: true }, // fingerprint of the scanned text, so the same QR is not sent twice
+  qrQuery: { type: String, default: '' }, // the shop's own UPI parameters (no amount)
   qrRef: { type: String, default: '' }, // the shop's own transaction reference, if its QR had one
   mc: { type: String, default: '' },
   transactionReference: { type: String, required: true }, // ours, shown on the card
