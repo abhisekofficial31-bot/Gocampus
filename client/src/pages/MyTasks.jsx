@@ -140,7 +140,7 @@ export default function MyTasks() {
           {tab === 'posted'
             ? list.map((t) => (
                 <TaskCard key={t._id} task={t} steps>
-                  {t.status === 'pending' && (
+                  {['pending', 'accepted'].includes(t.status) && (
                     <ConfirmButton onConfirm={() => act(t._id, 'cancel', 'Task cancelled.')} confirmLabel="Tap again to cancel">
                       Cancel gig
                     </ConfirmButton>

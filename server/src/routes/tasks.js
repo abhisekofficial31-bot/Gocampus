@@ -1,6 +1,7 @@
 const { isPremium } = require('../utils/premium');
 const peers = require('../utils/peers');
 const PeerAvailability = require('../models/PeerAvailability');
+const PaymentRequest = require('../models/PaymentRequest');
 const router = require('express').Router();
 const HOUR = 3600000;
 const MIN_STAY = Number(process.env.MIN_STAY_MINUTES) || 5; // env is only for tests
@@ -104,8 +105,8 @@ const ACTIONS = {
     { status: 'accepted', postedBy: req.user._id },
     { status: 'completed', completedAt: new Date() }, 'Only the poster can complete an accepted task'],
   cancel: async (req) => [
-    { status: 'pending', postedBy: req.user._id },
-    { status: 'cancelled' }, 'Only your pending tasks can be cancelled'],
+    { status: { $in: ['pending', 'accepted'] }, postedBy: req.user._id },
+    { status: 'cancelled' }, 'Only your open tasks can be cancelled'],
   // helper gives the task up, or poster removes a helper who disappeared
   release: async (req) => [
     { status: 'accepted', $or: [{ postedBy: req.user._id }, { acceptedBy: req.user._id }] },
@@ -129,6 +130,9 @@ router.patch('/:id/:action', async (req, res, next) => {
     const was = req.params.action === 'release' ? (await Task.findById(req.params.id).select('acceptedBy').lean())?.acceptedBy : null;
     const task = await Task.findOneAndUpdate({ _id: req.params.id, ...where }, change, { new: true });
     if (!task) return res.status(409).json({ message });
+    if (req.params.action === 'cancel') {
+      try { await PaymentRequest.updateMany({ task: task._id, status: { $in: ['CREATED', 'PENDING'] } }, { $set: { status: 'CANCELLED' } }); } catch { /* best effort */ }
+    }
     // the helper becomes BUSY on accept, and is free again when the gig ends
     try {
       const helper = req.params.action === 'release' ? was : task.acceptedBy;
