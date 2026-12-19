@@ -265,6 +265,20 @@ router.post('/admin/partner/:id/reactivate', admin, change(() => ({ suspended: f
 router.post('/admin/partner/:id/flag', admin, change((reason) => ({ flagged: true, flagNote: reason }), 'flag_gps'));
 router.post('/admin/partner/:id/unflag', admin, change(() => ({ flagged: false, flagNote: '', gpsFlags: 0 }), 'unflag_gps'));
 
+// live map for admins: exact positions of partners who are online or on a delivery. Looking is logged (once per 5 minutes, not on every refresh).
+router.get('/admin/map', admin, async (req, res, next) => {
+  try {
+    await P.sweep();
+    const recent = await AdminAuditLog.findOne({ admin: req.user._id, action: 'view_live_map', at: { $gt: new Date(Date.now() - 300000) } }).select('_id').lean();
+    if (!recent) await audit(req, 'view_live_map');
+    const rows = await PeerAvailability.find({ status: { $in: ['AVAILABLE', 'BUSY'] } }).select('user status loc locAt').lean();
+    const live = rows.filter((r) => r.loc?.coordinates?.length === 2);
+    const users = live.length ? await User.find({ _id: { $in: live.map((r) => r.user) } }).select('name').lean() : [];
+    const name = new Map(users.map((u) => [String(u._id), u.name]));
+    res.json({ points: live.map((r) => ({ id: r.user, name: name.get(String(r.user)) || 'Student', status: r.status, lat: r.loc.coordinates[1], lng: r.loc.coordinates[0], at: r.locAt })) });
+  } catch (e) { next(e); }
+});
+
 router.get('/admin/audit', admin, async (req, res, next) => {
   try {
     const rows = await AdminAuditLog.find({}).sort({ at: -1 }).limit(60).lean();

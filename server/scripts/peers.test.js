@@ -99,6 +99,11 @@ const at = (dLat, dLng = 0) => ({ lat: C.lat + dLat, lng: C.lng + dLng, accuracy
   const logs = (await call('GET', '/peers/admin/audit', admin)).data.logs.map((l) => l.action);
   check('every admin action is in the audit log', ['suspend', 'reactivate', 'flag_gps', 'unflag_gps', 'view_partner', 'view_precise_location'].every((a) => logs.includes(a)), logs.join(','));
 
+  const mp = await call('GET', '/peers/admin/map', admin);
+  check('admin map lists online partners with positions', mp.status === 200 && mp.data.points.some((x) => x.name === 'Near' && Math.abs(x.lat - (C.lat + 0.0009)) < 1e-6) && !mp.data.points.some((x) => x.name === 'Far' || x.name === 'Mid'), JSON.stringify(mp.data).slice(0, 200));
+  await call('GET', '/peers/admin/map', admin);
+  check('opening the map is logged, but only once in 5 minutes', (await call('GET', '/peers/admin/audit', admin)).data.logs.filter((l) => l.action === 'view_live_map').length === 1);
+  check('student cannot open the map', (await call('GET', '/peers/admin/map', S.t)).status === 403);
   console.log('-- switch abuse / delete');
   let last; for (let i = 0; i < 45; i++) last = await call('POST', '/peers/availability', B.t, { online: i % 2 === 0, ...at(0.018) });
   check('flipping the switch endlessly is stopped', last.status === 429 || (await call('POST', '/peers/availability', B.t, { online: true, ...at(0.018) })).status === 429);

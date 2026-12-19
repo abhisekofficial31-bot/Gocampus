@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
 import { Privacy, Terms, Support, DeleteInfo } from './pages/Legal';
 import Admin from './pages/Admin';
-import AdminPeers from './pages/AdminPeers';
+const AdminPeers = lazy(() => import('./pages/AdminPeers')); // keeps the map library out of everyone else's download
 import Nearby from './pages/Nearby';
 import PeerBeat from './components/PeerBeat';
 import { useAuth } from './AuthContext';
@@ -69,7 +69,7 @@ export default function App() {
           <Route path="/support" element={<Support />} />
           <Route path="/delete-account" element={<DeleteInfo />} />
           <Route path="/admin" element={<Protected><Admin /></Protected>} />
-          <Route path="/admin/peers" element={<Protected><AdminPeers /></Protected>} />
+          <Route path="/admin/peers" element={<Protected><Suspense fallback={<div className="wrap page"><div className="skeleton" /></div>}><AdminPeers /></Suspense></Protected>} />
           <Route path="/nearby" element={<Protected><Nearby /></Protected>} />
           <Route path="/demo" element={<DemoGate><DemoAvailable /></DemoGate>} />
           <Route path="/demo/post" element={<DemoGate><DemoPost /></DemoGate>} />

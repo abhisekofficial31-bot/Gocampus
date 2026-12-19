@@ -4,6 +4,7 @@ import api, { errMsg } from '../api';
 import { useAuth } from '../AuthContext';
 import { useToast } from '../components/Toast';
 import Sheet from '../components/Sheet';
+import PeerMap from '../components/PeerMap';
 import ConfirmButton from '../components/ConfirmButton';
 import { useLive } from '../utils/bazaar';
 import { getPosition } from '../utils/geo';
@@ -50,6 +51,7 @@ function Page() {
   return (
     <div className="wrap page">
       <div className="page-head"><div><h1>Nearby peers</h1><p className="sub">Live availability of delivery partners. <Link to="/admin">Back to moderation</Link></p></div></div>
+      <PeerMap onPick={setOpen} />
       {!stats ? <div className="skeleton" /> : <div className="ap-tiles">{tiles.map(([k, v]) => <div className="panel ap-tile" key={k}><b>{v}</b><span>{k}</span></div>)}</div>}
 
       <section className="panel ap-filters">
