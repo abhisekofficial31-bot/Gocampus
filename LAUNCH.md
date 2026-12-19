@@ -81,3 +81,9 @@ push notifications is the usual next step.
 - Not done yet: a Razorpay webhook (if someone pays and closes the app before it confirms, Premium is not switched on until support fixes it).
 - Store rules: Google Play and Apple require their own billing for digital features bought inside the app. Premium unlock can be questioned in review. Decide before submitting.
 - Razorpay takes about 2% fee. The money-back goes to the in-app balance.
+
+## Nearby Peers (live helper availability)
+- Students open **Helpers near you** (`/nearby`): counts within 500 m / 1 km / 3 km / 5 km and a nearest-first list. No exact positions, phones or emails are returned.
+- Helpers with Premium and a UPI ID get a **Go online / Go offline** switch. While online the app sends the position every 25 s; no heartbeat for 60 s means offline (`PEER_HEARTBEAT_SECONDS`). Position is cleared when they go offline.
+- Admin: **Moderation → Nearby peers dashboard** (`/admin/peers`): live statistics, filters, suspend / reactivate, flag GPS, history, exact position (needs a written reason) and an audit log.
+- Live numbers come from polling every 6–8 s, not WebSockets. Location is collected only while the app is open (no background tracking). Stores need the location permission strings already added to `AndroidManifest.xml` and `Info.plist`, and the privacy policy mentions location.

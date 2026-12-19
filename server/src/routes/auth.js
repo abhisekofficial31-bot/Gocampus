@@ -75,6 +75,8 @@ router.get('/me', protect, async (req, res, next) => {
 
 // Delete my account and personal data (required by both app stores)
 const Withdrawal = require('../models/Withdrawal');
+const PeerAvailability = require('../models/PeerAvailability');
+const AvailabilityHistory = require('../models/AvailabilityHistory');
 router.delete('/me', protect, async (req, res, next) => {
   try {
     const me = await User.findById(req.user._id).select('+password');
@@ -100,6 +102,8 @@ router.delete('/me', protect, async (req, res, next) => {
     await Order.updateMany({ buyer: id }, { buyer: null });
     await Order.updateMany({ seller: id }, { seller: null, room: '', hostel: '', timing: '' });
     await User.updateMany({ blocked: id }, { $pull: { blocked: id } });
+    await PeerAvailability.deleteMany({ user: id });
+    await AvailabilityHistory.deleteMany({ user: id });
     await User.deleteOne({ _id: id });
     res.json({ deleted: true });
   } catch (e) {

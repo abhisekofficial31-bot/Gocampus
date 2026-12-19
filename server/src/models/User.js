@@ -17,6 +17,8 @@ const userSchema = new mongoose.Schema(
     premiumSettled: { type: Boolean, default: true }, // false while the money-back check is still waiting
     blocked: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     banned: { type: Boolean, default: false },
+    locationPermission: { type: String, enum: ['unknown', 'granted', 'denied'], default: 'unknown' }, // what the phone told us; never the position itself
+    locationPermissionAt: Date,
     acceptedTermsAt: Date,
   },
   { timestamps: true }

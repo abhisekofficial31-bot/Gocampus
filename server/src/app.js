@@ -34,6 +34,7 @@ app.use('/api/groups/join', limit('join', 200, 60));
 app.use('/api/items', limit('bazaar', 1500, 60));
 app.use('/api/wallet', limit('wallet', 120, 60));
 app.use('/api/premium', limit('premium', 120, 60));
+app.use('/api/peers', limit('peers', 1500, 60, (req) => (req.headers.authorization || req.ip).slice(-24)));
 
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/tasks', require('./routes/tasks'));
@@ -42,6 +43,7 @@ app.use('/api/items', require('./routes/items'));
 app.use('/api/groups', require('./routes/groups'));
 app.use('/api/wallet', require('./routes/wallet'));
 app.use('/api/premium', require('./routes/premium'));
+app.use('/api/peers', require('./routes/peers'));
 app.use('/api', require('./routes/safety'));
 // Demo Mode: separate guest sessions and a separate collection. Never touches real users or tasks.
 app.use('/api/demo', require('./routes/demo'));

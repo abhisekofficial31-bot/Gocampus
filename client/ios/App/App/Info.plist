@@ -50,6 +50,8 @@
 	<true/>
 	<key>LSApplicationQueriesSchemes</key>
 	<array><string>upi</string><string>gpay</string><string>phonepe</string><string>paytmmp</string></array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>GoCampus uses your location to show helpers near you, and to show students roughly how far you are while you are online as a delivery partner.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Take a photo of the item you are selling.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

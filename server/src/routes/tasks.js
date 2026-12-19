@@ -1,4 +1,6 @@
 const { isPremium } = require('../utils/premium');
+const peers = require('../utils/peers');
+const PeerAvailability = require('../models/PeerAvailability');
 const router = require('express').Router();
 const HOUR = 3600000;
 const MIN_STAY = Number(process.env.MIN_STAY_MINUTES) || 5; // env is only for tests
@@ -120,9 +122,18 @@ router.patch('/:id/:action', async (req, res, next) => {
     if (req.params.action === 'accept' && !(await isPremium(req.user._id))) {
       return res.status(402).json({ code: 'premium', message: 'Accepting gigs needs Gigs Premium' });
     }
+    if (req.params.action === 'accept' && (await PeerAvailability.findOne({ user: req.user._id, suspended: true }).select('_id').lean())) {
+      return res.status(403).json({ code: 'suspended', message: 'Your delivery access is paused by an admin.' });
+    }
     const [where, change, message] = await ACTIONS[req.params.action](req);
+    const was = req.params.action === 'release' ? (await Task.findById(req.params.id).select('acceptedBy').lean())?.acceptedBy : null;
     const task = await Task.findOneAndUpdate({ _id: req.params.id, ...where }, change, { new: true });
     if (!task) return res.status(409).json({ message });
+    // the helper becomes BUSY on accept, and is free again when the gig ends
+    try {
+      const helper = req.params.action === 'release' ? was : task.acceptedBy;
+      if (helper) { await peers.ensure(helper); await peers.refresh(helper); }
+    } catch { /* availability must never break a gig */ }
     res.json({ task: (await present([task], req.user._id))[0] });
   } catch (e) {
     next(e);

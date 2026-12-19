@@ -2,6 +2,9 @@ import { useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
 import { Privacy, Terms, Support, DeleteInfo } from './pages/Legal';
 import Admin from './pages/Admin';
+import AdminPeers from './pages/AdminPeers';
+import Nearby from './pages/Nearby';
+import PeerBeat from './components/PeerBeat';
 import { useAuth } from './AuthContext';
 import { Capacitor } from '@capacitor/core';
 import Navbar from './components/Navbar';
@@ -43,7 +46,7 @@ export default function App() {
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 
   // Signed-in screens and login have no top bar or footer on phones: the tab bar is the navigation.
-  const appScreen = pathname === '/login' || (user && /^\/(dashboard|post-task|my-tasks|profile|bazaar|item|sell|groups)(\/|$)/.test(pathname));
+  const appScreen = pathname === '/login' || (user && /^\/(dashboard|post-task|my-tasks|profile|bazaar|item|sell|groups|nearby)(\/|$)/.test(pathname));
 
   return (
     <div className={appScreen ? 'app-screen' : undefined}>
@@ -66,6 +69,8 @@ export default function App() {
           <Route path="/support" element={<Support />} />
           <Route path="/delete-account" element={<DeleteInfo />} />
           <Route path="/admin" element={<Protected><Admin /></Protected>} />
+          <Route path="/admin/peers" element={<Protected><AdminPeers /></Protected>} />
+          <Route path="/nearby" element={<Protected><Nearby /></Protected>} />
           <Route path="/demo" element={<DemoGate><DemoAvailable /></DemoGate>} />
           <Route path="/demo/post" element={<DemoGate><DemoPost /></DemoGate>} />
           <Route path="/demo/posted" element={<DemoGate><DemoPosted /></DemoGate>} />
@@ -75,6 +80,7 @@ export default function App() {
       </main>
       <ExpiryWatcher />
       <GigAlerts />
+      <PeerBeat />
       {pathname !== '/login' && <footer className="footer">© 2026 GoCampus · <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link> · <Link to="/support">Support</Link></footer>}
     </div>
   );

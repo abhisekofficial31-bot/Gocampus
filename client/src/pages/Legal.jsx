@@ -19,6 +19,8 @@ export function Privacy() {
     <Page title="Privacy Policy">
       <h2>What we collect</h2>
       <p>Name, email, password (stored only as a hash), college and phone number if you give them, the gigs you post or accept, ratings, review comments, reports and blocks. For the Bazaar: what you put up, the photos you add, your hostel and room number, your orders, your balance, your UPI ID (needed to accept gigs, sell and buy; it is kept private and used only to send you money or to open the payment app for the person paying you), and your groups. We also keep your IP address for a short time to stop abuse.</p>
+      <h2>Location</h2>
+      <p>If you ask to see helpers near you, your phone shares your position once so we can count them. We do not save it. If you are a delivery partner and switch to Online, your position is sent about every 25 seconds so students can see roughly how far you are (never your exact spot). It is deleted the moment you go offline. We keep only the times your status changed, for 90 days. Admins can see an exact position only when they write a reason, and every such look is recorded. You can turn location off in your phone settings at any time.</p>
       <h2>Why</h2>
       <p>To run your account, match gigs between students, show ratings and keep the service safe. We do not show ads, track you across apps or sell your data.</p>
       <h2>Who can see it</h2>

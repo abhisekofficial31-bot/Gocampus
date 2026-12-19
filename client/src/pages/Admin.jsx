@@ -4,7 +4,7 @@ import ConfirmButton from '../components/ConfirmButton';
 import PhotoViewer from '../components/PhotoViewer';
 import Payouts from '../components/Payouts';
 import PremiumAdmin from '../components/PremiumAdmin';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { useToast } from '../components/Toast';
 
@@ -33,6 +33,7 @@ function AdminPage() {
   return (
     <div className="wrap page">
       <div className="page-head"><div><h1>Moderation</h1><p className="sub">Handle each report within 24 hours.</p></div></div>
+      <Link className="panel np-link" to="/admin/peers"><b>Nearby peers dashboard</b><span className="muted">Live online, offline and busy delivery partners</span></Link>
       <Payouts />
       <PremiumAdmin />
       <h2 className="section-title">Reports</h2>
